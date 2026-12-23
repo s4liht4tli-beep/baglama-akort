@@ -1,1174 +1,1676 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0e0d0c">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Bağlama Akort — Mobil Tuner</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        /* AMOLED Koyu Tema & Bağlama Ahşabı Renk Paleti */
-        :root {
-            --bg-main: #0e0d0c;
-            --bg-card: #181614;
-            --bg-card-elevated: #221f1c;
-            --border-subtle: #2e2924;
-            --accent-amber: #d99b43;
-            --accent-amber-soft: rgba(217, 155, 67, 0.16);
-            --status-green: #2ecc71;
-            --status-orange: #e67e22;
-            --status-red: #e74c3c;
-            --text-primary: #f5f2ed;
-            --text-secondary: #a89f91;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050507" />
+  <title>Bağlama Akort — Kısa Sap Do Karar</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <style>
+    :root {
+      --bg: #050507;
+      --card: #0e1015;
+      --card-2: #151821;
+      --border: #232836;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --u-col: #f59e0b; /* Üst tel - Do */
+      --o-col: #38bdf8; /* Orta tel - Si♭ */
+      --a-col: #34d399; /* Alt tel - Fa */
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
 
-        * {
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-            box-sizing: border-box;
-        }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg-main);
-            color: var(--text-primary);
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-            touch-action: manipulation;
-        }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100%;
+      overscroll-behavior-y: contain;
+    }
 
-        .card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 1.25rem;
-        }
+    body {
+      padding: max(12px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+    }
 
-        .card-active {
-            border-color: var(--accent-amber);
-            background-color: #211c16;
-            box-shadow: 0 0 0 1px rgba(217, 155, 67, 0.35), 0 8px 24px rgba(0, 0, 0, 0.45);
-        }
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-        .card-intune {
-            border-color: var(--status-green);
-            box-shadow: 0 0 28px rgba(46, 204, 113, 0.22), inset 0 0 20px rgba(46, 204, 113, 0.08);
-        }
+    /* Üst Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px 4px;
+    }
 
-        /* Özel Range Slider */
-        input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            background: #2b2622;
-            height: 6px;
-            border-radius: 999px;
-            outline: none;
-        }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
 
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: var(--accent-amber);
-            cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
-        }
+    .title-wrap .sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
-        /* İbre yumuşak geçiş */
-        #needleGroup {
-            transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
-            transform-origin: 160px 160px;
-        }
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
 
-        .pulse-dot {
-            animation: pulse 1.8s infinite;
-        }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 8px 12px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.45; transform: scale(0.92); }
-        }
-    </style>
-    <link rel="icon" type="image/png" sizes="512x512" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-icon {
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #031509;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.2);
+    }
+
+    .btn-primary.active {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.2);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    /* Uyarı Şeridi */
+    .alert-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.35;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.13);
+      color: #fde68a;
+    }
+
+    .alert-banner.show {
+      display: flex;
+    }
+
+    .alert-banner.danger {
+      border-color: rgba(239, 68, 68, 0.65);
+      background: rgba(239, 68, 68, 0.15);
+      color: #fecaca;
+    }
+
+    /* Ana Gösterge */
+    .meter-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 14px 12px;
+    }
+
+    .status-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #475569;
+    }
+
+    .dot.live { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.test { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+
+    .readout {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .note-big {
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      min-width: 96px;
+      text-align: center;
+    }
+
+    .freq-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 90px;
+    }
+
+    .freq-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #e2e8f0;
+    }
+
+    .target-val {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Yaylı İbre */
+    .gauge {
+      position: relative;
+      width: 100%;
+      height: 54px;
+      margin: 4px 0 2px;
+    }
+
+    .gauge-track {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 24px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 26%, #22c55e 47%, #22c55e 53%, #f59e0b 74%, #ef4444 100%);
+      opacity: 0.28;
+    }
+
+    .gauge-center {
+      position: absolute;
+      left: 50%;
+      top: 13px;
+      width: 3px;
+      height: 30px;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 2px;
+    }
+
+    .gauge-ticks {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 38px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .needle {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 6px;
+      height: 34px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      transform: translateX(-50%);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+      transition: left 0.09s linear, background 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .needle.ok {
+      background: var(--ok);
+      box-shadow: 0 0 14px var(--ok);
+    }
+
+    .needle.near {
+      background: var(--warn);
+      box-shadow: 0 0 12px var(--warn);
+    }
+
+    .needle.far {
+      background: var(--err);
+      box-shadow: 0 0 12px var(--err);
+    }
+
+    .action-chip {
+      width: 100%;
+      min-height: 34px;
+      border-radius: 11px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      text-align: center;
+    }
+
+    .action-chip.ok { border-color: rgba(34, 197, 94, 0.55); color: #86efac; background: rgba(34, 197, 94, 0.1); }
+    .action-chip.tighten { border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; background: rgba(245, 158, 11, 0.08); }
+    .action-chip.loosen { border-color: rgba(56, 189, 248, 0.5); color: #7dd3fc; background: rgba(56, 189, 248, 0.08); }
+
+    .trend-line {
+      font-size: 0.78rem;
+      font-weight: 600;
+      min-height: 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .trend-line.good { color: #86efac; }
+    .trend-line.bad { color: #fca5a5; }
+
+    /* Burguluk Haritası */
+    .headstock-card {
+      padding: 12px 12px 14px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-head h2 {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .head-tools {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-xs {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 9px;
+    }
+
+    .btn-xs.active {
+      border-color: var(--warn);
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+    }
+
+    .headstock-wrap {
+      width: 100%;
+      background: #080a0f;
+      border: 1px solid #1b202d;
+      border-radius: 14px;
+      padding: 6px 4px;
+      overflow: hidden;
+    }
+
+    svg#headstockSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .peg-group {
+      cursor: pointer;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.95; stroke-width: 2.5; }
+      50% { opacity: 0.35; stroke-width: 4.5; }
+    }
+
+    .pulse-ring {
+      animation: pulseRing 1.2s ease-in-out infinite;
+    }
+
+    .edit-hint {
+      display: none;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px dashed rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.08);
+      font-size: 0.78rem;
+      color: #fde68a;
+    }
+
+    .edit-hint.show { display: block; }
+
+    .picker-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .picker-btn {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 9px;
+    }
+
+    .legend {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .legend-items {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lg-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Tel Grubu Kartları */
+    .courses {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .course-btn {
+      padding: 10px 6px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .course-btn .c-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .course-btn .c-note {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .course-btn .c-hz {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .course-btn.locked-U { border-color: var(--u-col); background: rgba(245, 158, 11, 0.14); }
+    .course-btn.locked-O { border-color: var(--o-col); background: rgba(56, 189, 248, 0.14); }
+    .course-btn.locked-A { border-color: var(--a-col); background: rgba(52, 211, 153, 0.14); }
+
+    /* Referans Ses Satırı */
+    .ref-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ref-chip {
+      flex: 1 1 30%;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 11px;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .ref-chip.active {
+      border-color: #fff;
+      background: #1e2433;
+    }
+
+    /* Ayarlar Çekmecesi */
+    .settings-panel {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .settings-panel.show { display: flex; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    .setting-row select,
+    .setting-row input[type="range"] {
+      accent-color: #22c55e;
+    }
+
+    select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 0.82rem;
+    }
+
+    .test-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .test-box.show { display: flex; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between">
-    <!-- Ana Mobil Kapsayıcı -->
-    <div class="w-full max-w-md mx-auto px-3.5 pt-3 pb-6 flex flex-col gap-3.5">
-
-        <!-- Üst Bar -->
-        <header class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-[#211b15] border border-[#3a2f24] flex items-center justify-center">
-                    <svg class="w-5 h-5 text-[#d99b43]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                        <path d="M9 18V5l12-2v13"/>
-                        <circle cx="6" cy="18" r="3"/>
-                        <circle cx="18" cy="16" r="3"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-base font-bold leading-tight tracking-tight text-[#f5f2ed]">Bağlama Akort</h1>
-                    <p id="headerSub" class="text-[11px] text-[#a89f91] font-medium">A4 = 440 Hz · Oto Algılama</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-                <!-- Kurulum Bilgi Butonu -->
-                <button id="btnInstallHelp" title="Android'e Kurulum" class="w-10 h-10 rounded-xl bg-[#181614] border border-[#2e2924] flex items-center justify-center text-[#a89f91] active:scale-95 transition">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
-                    </svg>
-                </button>
-                <!-- Ayarlar Butonu -->
-                <button id="btnOpenSettings" title="Ayarlar" class="w-10 h-10 rounded-xl bg-[#181614] border border-[#2e2924] flex items-center justify-center text-[#d99b43] active:scale-95 transition">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
-                    </svg>
-                </button>
-            </div>
-        </header>
-
-        <!-- Düzen & Karar Seçici -->
-        <section class="grid grid-cols-12 gap-2">
-            <div class="col-span-7">
-                <label class="block text-[10px] uppercase tracking-wider text-[#a89f91] font-semibold mb-1 px-1">Bağlama Düzeni</label>
-                <select id="tuningSelect" class="w-full h-11 px-3 rounded-xl bg-[#181614] border border-[#2e2924] text-sm font-semibold text-[#f5f2ed] focus:border-[#d99b43] outline-none">
-                    <option value="kisa_baglama">Kısa Sap — Bağlama Düzeni</option>
-                    <option value="kisa_bozuk">Kısa Sap — Bozuk Düzen</option>
-                    <option value="uzun_bozuk">Uzun Sap — Bozuk / Kara</option>
-                    <option value="kromatik">Kromatik (Serbest)</option>
-                </select>
-            </div>
-            <div class="col-span-5" id="kararWrapper">
-                <label class="block text-[10px] uppercase tracking-wider text-[#a89f91] font-semibold mb-1 px-1">Karar Sesi</label>
-                <select id="kararSelect" class="w-full h-11 px-3 rounded-xl bg-[#181614] border border-[#2e2924] text-sm font-semibold text-[#d99b43] focus:border-[#d99b43] outline-none">
-                    <!-- JS ile doldurulacak -->
-                </select>
-            </div>
-        </section>
-
-        <!-- Uyarı / Hata / Bilgi Bannerı (Iframe mikrofon kısıtı vb. için) -->
-        <div id="statusBanner" class="hidden rounded-2xl p-3 bg-[#241914] border border-[#6e3b23] text-xs text-[#f3d1b0] leading-relaxed">
-            <div class="flex items-start gap-2">
-                <svg class="w-4 h-4 text-[#e67e22] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-                </svg>
-                <div class="flex-1">
-                    <p id="statusBannerText"></p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Ana Akort Göstergesi Kartı -->
-        <main id="tunerCard" class="card p-4 flex flex-col items-center relative overflow-hidden transition-all duration-200">
-            <!-- Üst durum rozetleri -->
-            <div class="w-full flex items-center justify-between text-[11px] font-medium mb-1">
-                <span id="modeBadge" class="px-2.5 py-1 rounded-full bg-[#221f1c] text-[#d99b43] border border-[#362e26]">
-                    Otomatik Tel
-                </span>
-                <span id="signalBadge" class="flex items-center gap-1.5 text-[#a89f91]">
-                    <span id="signalDot" class="w-2 h-2 rounded-full bg-[#524a42]"></span>
-                    <span id="signalText">Bekliyor</span>
-                </span>
-            </div>
-
-            <!-- SVG Yarım Daire Analog İbre -->
-            <div class="w-full max-w-[320px] mx-auto -mt-1">
-                <svg id="gaugeSvg" viewBox="0 0 320 185" class="w-full h-auto block">
-                    <defs>
-                        <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="#e74c3c"/>
-                            <stop offset="28%" stop-color="#e67e22"/>
-                            <stop offset="46%" stop-color="#2ecc71"/>
-                            <stop offset="54%" stop-color="#2ecc71"/>
-                            <stop offset="72%" stop-color="#e67e22"/>
-                            <stop offset="100%" stop-color="#e74c3c"/>
-                        </linearGradient>
-                    </defs>
-
-                    <!-- Arka yay -->
-                    <path d="M 32 160 A 128 128 0 0 1 288 160" fill="none" stroke="#28231f" stroke-width="12" stroke-linecap="round"/>
-                    <!-- Renkli hassasiyet yayı -->
-                    <path d="M 32 160 A 128 128 0 0 1 288 160" fill="none" stroke="url(#arcGrad)" stroke-width="5" stroke-linecap="round" opacity="0.88"/>
-
-                    <!-- Merkez Yeşil Bölge İşareti -->
-                    <line x1="160" y1="22" x2="160" y2="42" stroke="#2ecc71" stroke-width="3" stroke-linecap="round"/>
-
-                    <!-- Skala Çizgileri JS ile doldurulacak -->
-                    <g id="gaugeTicks"></g>
-
-                    <!-- Etiketler -->
-                    <text x="26" y="178" fill="#a89f91" font-size="11" font-weight="600" text-anchor="middle">-50</text>
-                    <text x="160" y="17" fill="#2ecc71" font-size="11" font-weight="700" text-anchor="middle">0</text>
-                    <text x="294" y="178" fill="#a89f91" font-size="11" font-weight="600" text-anchor="middle">+50</text>
-
-                    <!-- İbre Grubu -->
-                    <g id="needleGroup" style="transform: rotate(0deg);">
-                        <line x1="160" y1="160" x2="160" y2="44" stroke="#f5f2ed" stroke-width="3.5" stroke-linecap="round"/>
-                        <circle id="needleTip" cx="160" cy="44" r="5" fill="#d99b43"/>
-                    </g>
-
-                    <!-- Pivot -->
-                    <circle cx="160" cy="160" r="10" fill="#181614" stroke="#d99b43" stroke-width="3"/>
-                </svg>
-            </div>
-
-            <!-- Büyük Nota ve Yönlendirme -->
-            <div class="text-center -mt-3 w-full">
-                <div id="noteDisplay" class="text-4xl font-extrabold tracking-tight text-[#f5f2ed] min-h-[44px] flex items-center justify-center">
-                    —
-                </div>
-
-                <div class="flex items-center justify-center gap-3 mt-1 text-xs font-medium text-[#a89f91]">
-                    <span>Algılanan: <strong id="detectedHz" class="text-[#f5f2ed] tabular-nums">--.- Hz</strong></span>
-                    <span class="text-[#3a332d]">|</span>
-                    <span>Hedef: <strong id="targetHz" class="text-[#d99b43] tabular-nums">--.- Hz</strong></span>
-                </div>
-
-                <!-- Cent ve Yönlendirme Etiketi -->
-                <div class="mt-3 flex items-center justify-center gap-2">
-                    <span id="directionBadge" class="px-4 py-1.5 rounded-full text-sm font-bold bg-[#221f1c] text-[#a89f91] border border-[#2e2924] transition-all">
-                        Başlamak için mikrofona dokunun
-                    </span>
-                </div>
-
-                <div id="centsDisplay" class="mt-1.5 text-xs font-semibold text-[#a89f91] tabular-nums">
-                    0.0 cent
-                </div>
-            </div>
-
-            <!-- Giriş Seviyesi Çubuğu -->
-            <div class="w-full mt-3.5 h-1.5 bg-[#221f1c] rounded-full overflow-hidden">
-                <div id="levelBar" class="h-full bg-[#d99b43] transition-all duration-75" style="width: 0%;"></div>
-            </div>
-        </main>
-
-        <!-- Ana Kontrol Butonları (Tek Elle Rahat Basım) -->
-        <div class="grid grid-cols-12 gap-2">
-            <button id="btnToggleMic" class="col-span-8 h-14 rounded-2xl bg-[#d99b43] hover:bg-[#e3a854] active:scale-[0.98] text-[#14100c] font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-[#d99b43]/15 transition">
-                <svg id="micIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
-                    <path d="M19 10v2a7 7 0 01-14 0v-2"/>
-                    <line x1="12" y1="19" x2="12" y2="23"/>
-                    <line x1="8" y1="23" x2="16" y2="23"/>
-                </svg>
-                <span id="btnMicText">Mikrofonu Başlat</span>
-            </button>
-
-            <button id="btnTestMode" class="col-span-4 h-14 rounded-2xl bg-[#181614] border border-[#2e2924] active:scale-[0.98] text-[#d99b43] font-semibold text-xs flex flex-col items-center justify-center gap-0.5 transition">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="5 3 19 12 5 21 5 3"/>
-                </svg>
-                <span id="btnTestText">Test Modu</span>
-            </button>
-        </div>
-
-        <!-- Tel Kilitleme & Seçici Kartlar -->
-        <section class="flex flex-col gap-2">
-            <div class="flex items-center justify-between px-1">
-                <h2 class="text-xs font-bold uppercase tracking-wider text-[#a89f91]">Teller (Dokun: Kilitle / Çal)</h2>
-                <button id="btnAutoMode" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#221f1c] border border-[#3a332d] text-[#d99b43] active:scale-95 transition">
-                    Oto Eşleştirme
-                </button>
-            </div>
-            <div id="stringsContainer" class="flex flex-col gap-2">
-                <!-- JS ile dinamik üretilecek -->
-            </div>
-        </section>
-
-        <!-- Alt Bilgi -->
-        <footer class="text-center text-[11px] text-[#787065] pt-1">
-            YIN / Normalize Otokorelasyon · Mızraplı Referans Sentezleyici
-        </footer>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="title-wrap">
+        <h1>Bağlama Akort</h1>
+        <div class="sub" id="subtitleLabel">Kısa Sap · Do Karar (Fa – Si♭ – Do)</div>
+      </div>
+      <div class="top-actions">
+        <button class="btn-icon" id="btnTest" title="Mikrofon olmadan dene">Test</button>
+        <button class="btn-icon" id="btnSettings" title="Ayarlar">Ayar</button>
+      </div>
     </div>
 
-    <!-- Ayarlar Modal (Bottom Sheet) -->
-    <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="w-full max-w-md bg-[#181614] border-t sm:border border-[#2e2924] rounded-t-3xl sm:rounded-3xl p-5 flex flex-col gap-4 max-h-[88vh] overflow-y-auto">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-[#f5f2ed]">Ayarlar & Kalibrasyon</h3>
-                <button id="btnCloseSettings" class="w-9 h-9 rounded-xl bg-[#221f1c] text-[#a89f91] flex items-center justify-center">✕</button>
-            </div>
-
-            <!-- A4 Kalibrasyon -->
-            <div class="p-3.5 rounded-2xl bg-[#12100e] border border-[#2a2520]">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-sm font-semibold">Referans Frekans (A4)</span>
-                    <div class="flex items-center gap-2">
-                        <span id="a4ValueText" class="text-sm font-bold text-[#d99b43] tabular-nums">440 Hz</span>
-                        <button id="btnResetA4" class="text-[11px] px-2 py-0.5 rounded bg-[#221f1c] text-[#a89f91]">Sıfırla</button>
-                    </div>
-                </div>
-                <input id="a4Slider" type="range" min="430" max="450" step="1" value="440" class="w-full">
-                <div class="flex justify-between text-[10px] text-[#787065] mt-1">
-                    <span>430 Hz</span><span>440 Hz (Standart)</span><span>450 Hz</span>
-                </div>
-            </div>
-
-            <!-- Gürültü Eşiği / Hassasiyet -->
-            <div class="p-3.5 rounded-2xl bg-[#12100e] border border-[#2a2520]">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-sm font-semibold">Gürültü Eşiği (Hassasiyet)</span>
-                    <span id="noiseGateText" class="text-sm font-bold text-[#d99b43] tabular-nums">0.015</span>
-                </div>
-                <input id="noiseGateSlider" type="range" min="0.005" max="0.06" step="0.005" value="0.015" class="w-full">
-                <p class="text-[11px] text-[#787065] mt-1">Düşük değer daha hassas algılar; gürültülü ortamda artırın.</p>
-            </div>
-
-            <!-- Nota Gösterim Biçimi -->
-            <div class="p-3.5 rounded-2xl bg-[#12100e] border border-[#2a2520]">
-                <span class="text-sm font-semibold block mb-2">Nota Gösterimi</span>
-                <div class="grid grid-cols-3 gap-1.5">
-                    <button data-notation="both" class="notation-btn py-2 rounded-xl text-xs font-semibold border border-[#d99b43] bg-[#2a2117] text-[#d99b43]">İkisi Birden</button>
-                    <button data-notation="solfege" class="notation-btn py-2 rounded-xl text-xs font-semibold border border-[#2e2924] bg-[#181614] text-[#a89f91]">Do Re Mi</button>
-                    <button data-notation="intl" class="notation-btn py-2 rounded-xl text-xs font-semibold border border-[#2e2924] bg-[#181614] text-[#a89f91]">C D E</button>
-                </div>
-            </div>
-
-            <!-- Anahtarlar: Titreşim ve Wake Lock -->
-            <div class="flex flex-col gap-2">
-                <label class="flex items-center justify-between p-3.5 rounded-2xl bg-[#12100e] border border-[#2a2520] cursor-pointer">
-                    <div>
-                        <span class="text-sm font-semibold block">Titreşim Geri Bildirimi</span>
-                        <span class="text-[11px] text-[#787065]">Akort tamamlanınca kısa titreşim</span>
-                    </div>
-                    <input id="toggleVibrate" type="checkbox" checked class="w-5 h-5 accent-[#d99b43]">
-                </label>
-
-                <label class="flex items-center justify-between p-3.5 rounded-2xl bg-[#12100e] border border-[#2a2520] cursor-pointer">
-                    <div>
-                        <span class="text-sm font-semibold block">Ekranı Açık Tut</span>
-                        <span class="text-[11px] text-[#787065]">Akort sırasında ekran kapanmasın</span>
-                    </div>
-                    <input id="toggleWakeLock" type="checkbox" checked class="w-5 h-5 accent-[#d99b43]">
-                </label>
-            </div>
-        </div>
+    <div class="card settings-panel" id="settingsPanel">
+      <div class="setting-row">
+        <label for="kararSelect">Karar Sesi</label>
+        <select id="kararSelect">
+          <option value="Do">Do Karar (Fa – Si♭ – Do)</option>
+          <option value="Si">Si Karar (Mi – La – Si)</option>
+          <option value="Si♭">Si♭ Karar (Mi♭ – La♭ – Si♭)</option>
+          <option value="Do♯">Do♯ Karar (Fa♯ – Si – Do♯)</option>
+          <option value="Re">Re Karar (Sol – Do – Re)</option>
+          <option value="La">La Karar (Re – Sol – La)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label for="alt3Select">Alt 3. Tel Tipi</label>
+        <select id="alt3Select">
+          <option value="bam">İnce Bam (Fa3 / Oktav Alt)</option>
+          <option value="steel">Çelik Tel (Fa4 / Unison)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label for="tightenSelect">Sol Burgu Sıkma Yönü</label>
+        <select id="tightenSelect">
+          <option value="cw">↻ Saat Yönü (Standart)</option>
+          <option value="ccw">↺ Saat Yönü Tersi</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label for="a4Range">A4 Kalibrasyon: <strong id="a4Val">440 Hz</strong></label>
+        <input id="a4Range" type="range" min="430" max="450" step="1" value="440" />
+      </div>
+      <div class="setting-row">
+        <label for="noiseRange">Gürültü Eşiği: <strong id="noiseVal">12</strong></label>
+        <input id="noiseRange" type="range" min="5" max="40" step="1" value="12" />
+      </div>
+      <div class="setting-row">
+        <label for="vibCheck">Tam Akortta Titreşim</label>
+        <input id="vibCheck" type="checkbox" checked />
+      </div>
+      <div class="setting-row">
+        <button class="btn-xs" id="btnResetMap">Burgu Düzenini Sıfırla</button>
+        <span style="font-size:0.72rem;color:var(--muted)">Ayarlar telefonda saklanır</span>
+      </div>
     </div>
 
-    <!-- Android'e Kurulum Bilgi Penceresi -->
-    <div id="installModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-sm bg-[#181614] border border-[#2e2924] rounded-3xl p-5 flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-[#f5f2ed]">Android'e Uygulama Gibi Kur</h3>
-                <button id="btnCloseInstall" class="w-8 h-8 rounded-lg bg-[#221f1c] text-[#a89f91]">✕</button>
-            </div>
-            <ol class="text-xs text-[#d6cec3] leading-relaxed list-decimal list-inside space-y-2">
-                <li>Bu dosyayı telefonunuzda doğrudan <strong>Google Chrome</strong> ile açın.</li>
-                <li>Sağ üst köşedeki <strong>üç nokta (⋮)</strong> menüsüne dokunun.</li>
-                <li><strong>"Ana ekrana ekle"</strong> veya <strong>"Uygulamayı yükle"</strong> seçeneğini seçin.</li>
-                <li>Artık tam ekran, çevrimdışı ve uygulama gibi kullanabilirsiniz.</li>
-            </ol>
-            <button id="btnCloseInstallOk" class="w-full mt-1 h-11 rounded-xl bg-[#d99b43] text-[#14100c] font-bold text-sm">Anladım</button>
+    <button class="btn-primary" id="btnMic">Mikrofonu Başlat</button>
+
+    <div class="alert-banner" id="wrongAlert"></div>
+
+    <div class="card meter-card">
+      <div class="status-row">
+        <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">Hazır</span></span>
+        <span id="lockLabel" style="font-weight:600;">Otomatik Tel Algılama</span>
+      </div>
+
+      <div class="readout">
+        <div class="note-big" id="noteDisplay">--</div>
+        <div class="freq-wrap">
+          <div class="freq-val" id="freqDisplay">— Hz</div>
+          <div class="target-val" id="targetDisplay">Hedef: —</div>
         </div>
+      </div>
+
+      <div class="gauge">
+        <div class="gauge-track"></div>
+        <div class="gauge-center"></div>
+        <div class="needle" id="needle"></div>
+        <div class="gauge-ticks">
+          <span>-50¢ Pes</span>
+          <span>0</span>
+          <span>+50¢ Tiz</span>
+        </div>
+      </div>
+
+      <div class="action-chip" id="actionChip">Bir tele vur veya burguluktan tel seç</div>
+      <div class="trend-line" id="trendLine"></div>
+
+      <div class="test-box" id="testBox">
+        <div class="setting-row">
+          <span style="font-size:0.78rem;font-weight:600;">Test Frekansı: <strong id="testFreqVal">349.2 Hz</strong></span>
+          <button class="btn-xs" id="btnTestOff">Testi Kapat</button>
+        </div>
+        <input id="testRange" type="range" min="110" max="420" step="0.5" value="349" style="width:100%" />
+        <div class="ref-row" id="testQuickRow"></div>
+      </div>
     </div>
 
-    <script>
-        /* =====================================================================
-           1. VERİ TABANI: BAĞLAMA DÜZENLERİ VE NOTA FREKANSLARI (A4 = 440 Hz)
-           ===================================================================== */
-        const NOTE_SOLFEGE = ["Do", "Do♯", "Re", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si"];
-        const NOTE_INTL    = ["C",  "C#",  "D",  "Eb",  "E",  "F",  "F#",  "G",   "Ab",  "A",  "Bb",  "B"];
+    <div class="card headstock-card">
+      <div class="card-head">
+        <h2>Burguluk Haritası (7 Burgu)</h2>
+        <div class="head-tools">
+          <button class="btn-xs" id="btnMirror" title="Sol ve sağ sütunu ayna görüntüsü yap">Ayna Çevir</button>
+          <button class="btn-xs" id="btnEditMap">Burguları Eşle</button>
+        </div>
+      </div>
 
-        const TUNING_PRESETS = {
-            kisa_baglama: {
-                name: "Kısa Sap — Bağlama Düzeni",
-                defaultKarar: "C",
-                karars: {
-                    C: {
-                        label: "Do (C)",
-                        strings: [
-                            { group: "Alt Tel Grubu", sub: "İnce teller (2)", noteIdx: 5, oct: 4, freq: 349.23, thickness: 1.5 },
-                            { group: "Alt Tel Grubu", sub: "Bam teli (1)",   noteIdx: 5, oct: 3, freq: 174.61, thickness: 3.4 },
-                            { group: "Orta Tel Grubu", sub: "İnce teller (2)", noteIdx: 10, oct: 3, freq: 233.08, thickness: 2.0 },
-                            { group: "Üst Tel Grubu (Karar)", sub: "İnce tel (1)", noteIdx: 0, oct: 4, freq: 261.63, thickness: 1.6 },
-                            { group: "Üst Tel Grubu (Karar)", sub: "Bam teli (1)", noteIdx: 0, oct: 3, freq: 130.81, thickness: 3.8 }
-                        ]
-                    },
-                    B: {
-                        label: "Si (B)",
-                        strings: [
-                            { group: "Alt Tel Grubu", sub: "İnce teller", noteIdx: 4, oct: 4, freq: 329.63, thickness: 1.5 },
-                            { group: "Alt Tel Grubu", sub: "Bam teli",    noteIdx: 4, oct: 3, freq: 164.81, thickness: 3.4 },
-                            { group: "Orta Tel Grubu", sub: "İnce teller", noteIdx: 9, oct: 3, freq: 220.00, thickness: 2.0 },
-                            { group: "Üst Tel Grubu (Karar)", sub: "İnce tel", noteIdx: 11, oct: 3, freq: 246.94, thickness: 1.6 },
-                            { group: "Üst Tel Grubu (Karar)", sub: "Bam teli", noteIdx: 11, oct: 2, freq: 123.47, thickness: 3.8 }
-                        ]
-                    },
-                    Bb: {
-                        label: "Si♭ (Bb)",
-                        strings: [
-                            { group: "Alt Tel Grubu", sub: "İnce teller", noteIdx: 3, oct: 4, freq: 311.13, thickness: 1.5 },
-                            { group: "Alt Tel Grubu", sub: "Bam teli",    noteIdx: 3, oct: 3, freq: 155.56, thickness: 3.4 },
-                            { group: "Orta Tel Grubu", sub: "İnce teller", noteIdx: 8, oct: 3, freq: 207.65, thickness: 2.0 },
-                            { group: "Üst Tel Grubu (Karar)", sub: "İnce tel", noteIdx: 10, oct: 3, freq: 233.08, thickness: 1.6 },
-                            { group: "Üst Tel Grubu (Karar)", sub: "Bam teli", noteIdx: 10, oct: 2, freq: 116.54, thickness: 3.8 }
-                        ]
-                    },
-                    "C#": {
-                        label: "Do♯ (C#)",
-                        strings: [
-                            { group: "Alt Tel Grubu", sub: "İnce teller", noteIdx: 6, oct: 4, freq: 369.99, thickness: 1.5 },
-                            { group: "Alt Tel Grubu", sub: "Bam teli",    noteIdx: 6, oct: 3, freq: 185.00, thickness: 3.4 },
-                            { group: "Orta Tel Grubu", sub: "İnce teller", noteIdx: 11, oct: 3, freq: 246.94, thickness: 2.0 },
-                            { group: "Üst Tel Grubu (Karar)", sub: "İnce tel", noteIdx: 1, oct: 4, freq: 277.18, thickness: 1.6 },
-                            { group: "Üst Tel Grubu (Karar)", sub: "Bam teli", noteIdx: 1, oct: 3, freq: 138.59, thickness: 3.8 }
-                        ]
-                    },
-                    D: {
-                        label: "Re (D)",
-                        strings: [
-                            { group: "Alt Tel Grubu", sub: "İnce teller", noteIdx: 7, oct: 4, freq: 392.00, thickness: 1.5 },
-                            { group: "Alt Tel Grubu", sub: "Bam teli",    noteIdx: 7, oct: 3, freq: 196.00, thickness: 3.4 },
-                            { group: "Orta Tel Grubu", sub: "İnce teller", noteIdx: 0, oct: 4, freq: 261.63, thickness: 2.0 },
-                            { group: "Üst Tel Grubu (Karar)", sub: "İnce tel", noteIdx: 2, oct: 4, freq: 293.66, thickness: 1.6 },
-                            { group: "Üst Tel Grubu (Karar)", sub: "Bam teli", noteIdx: 2, oct: 3, freq: 146.83, thickness: 3.8 }
-                        ]
-                    },
-                    A: {
-                        label: "La (A)",
-                        strings: [
-                            { group: "Alt Tel Grubu", sub: "İnce teller", noteIdx: 2, oct: 4, freq: 293.66, thickness: 1.5 },
-                            { group: "Alt Tel Grubu", sub: "Bam teli",    noteIdx: 2, oct: 3, freq: 146.83, thickness: 3.4 },
-                            { group: "Orta Tel Grubu", sub: "İnce teller", noteIdx: 7, oct: 3, freq: 196.00, thickness: 2.0 },
-                            { group: "Üst Tel Grubu (Karar)", sub: "İnce tel", noteIdx: 9, oct: 3, freq: 220.00, thickness: 1.6 },
-                            { group: "Üst Tel Grubu (Karar)", sub: "Bam teli", noteIdx: 9, oct: 2, freq: 110.00, thickness: 3.8 }
-                        ]
-                    }
-                }
-            },
-            kisa_bozuk: {
-                name: "Kısa Sap — Bozuk Düzen",
-                defaultKarar: "C",
-                karars: {
-                    C: {
-                        label: "Do (C)",
-                        strings: [
-                            { group: "Alt Tel Grubu", sub: "İnce teller", noteIdx: 5, oct: 4, freq: 349.23, thickness: 1.5 },
-                            { group: "Alt Tel Grubu", sub: "Bam teli",    noteIdx: 5, oct: 3, freq: 174.61, thickness: 3.4 },
-                            { group: "Orta Tel Grubu", sub: "İnce teller", noteIdx: 10, oct: 3, freq: 233.08, thickness: 2.0 },
-                            { group: "Üst Tel Grubu", sub: "İnce tel", noteIdx: 3, oct: 4, freq: 311.13, thickness: 1.6 },
-                            { group: "Üst Tel Grubu", sub: "Bam teli", noteIdx: 3, oct: 3, freq: 155.56, thickness: 3.8 }
-                        ]
-                    }
-                }
-            },
-            uzun_bozuk: {
-                name: "Uzun Sap — Bozuk / Kara",
-                defaultKarar: "C",
-                karars: {
-                    C: {
-                        label: "Do (C)",
-                        strings: [
-                            { group: "Alt Tel Grubu", sub: "İnce teller", noteIdx: 0, oct: 4, freq: 261.63, thickness: 1.6 },
-                            { group: "Alt Tel Grubu", sub: "Bam teli",    noteIdx: 0, oct: 3, freq: 130.81, thickness: 3.4 },
-                            { group: "Orta Tel Grubu", sub: "İnce teller", noteIdx: 5, oct: 3, freq: 174.61, thickness: 2.2 },
-                            { group: "Üst Tel Grubu", sub: "İnce tel", noteIdx: 10, oct: 3, freq: 233.08, thickness: 1.7 },
-                            { group: "Üst Tel Grubu", sub: "Bam teli", noteIdx: 10, oct: 2, freq: 116.54, thickness: 3.9 }
-                        ]
-                    },
-                    D: {
-                        label: "Re (D)",
-                        strings: [
-                            { group: "Alt Tel Grubu", sub: "İnce teller", noteIdx: 2, oct: 4, freq: 293.66, thickness: 1.6 },
-                            { group: "Alt Tel Grubu", sub: "Bam teli",    noteIdx: 2, oct: 3, freq: 146.83, thickness: 3.4 },
-                            { group: "Orta Tel Grubu", sub: "İnce teller", noteIdx: 7, oct: 3, freq: 196.00, thickness: 2.2 },
-                            { group: "Üst Tel Grubu", sub: "İnce tel", noteIdx: 0, oct: 4, freq: 261.63, thickness: 1.7 },
-                            { group: "Üst Tel Grubu", sub: "Bam teli", noteIdx: 0, oct: 3, freq: 130.81, thickness: 3.9 }
-                        ]
-                    },
-                    B: {
-                        label: "Si (B)",
-                        strings: [
-                            { group: "Alt Tel Grubu", sub: "İnce teller", noteIdx: 11, oct: 3, freq: 246.94, thickness: 1.6 },
-                            { group: "Alt Tel Grubu", sub: "Bam teli",    noteIdx: 11, oct: 2, freq: 123.47, thickness: 3.4 },
-                            { group: "Orta Tel Grubu", sub: "İnce teller", noteIdx: 4, oct: 3, freq: 164.81, thickness: 2.2 },
-                            { group: "Üst Tel Grubu", sub: "İnce tel", noteIdx: 9, oct: 3, freq: 220.00, thickness: 1.7 },
-                            { group: "Üst Tel Grubu", sub: "Bam teli", noteIdx: 9, oct: 2, freq: 110.00, thickness: 3.9 }
-                        ]
-                    }
-                }
-            }
-        };
+      <div class="headstock-wrap">
+        <svg id="headstockSvg" viewBox="0 0 400 268" role="img" aria-label="Kısa sap bağlama burguluk şeması"></svg>
+      </div>
 
-        /* =====================================================================
-           2. UYGULAMA DURUMU (STATE)
-           ===================================================================== */
-        const state = {
-            tuningKey: "kisa_baglama",
-            kararKey: "C",
-            lockedIndex: null, // null = otomatik eşleştirme
-            a4: 440,
-            noiseGate: 0.015,
-            notation: "both", // both | solfege | intl
-            vibrate: true,
-            wakeLockEnabled: true,
-            isListening: false,
-            isTestMode: false,
-            freqHistory: [],
-            lastVibrateTime: 0,
-            wakeLockObj: null,
-            audioCtx: null,
-            analyser: null,
-            micStream: null,
-            rafId: null,
-            testTimer: null,
-            testPhase: 0
-        };
+      <div class="edit-hint" id="editHint">
+        <div id="editHintText"><strong>Düzenleme modu açık:</strong> Önce sazında yerini değiştirmek istediğin <strong>burguya dokun</strong>.</div>
+        <div class="picker-grid" id="pickerGrid"></div>
+      </div>
 
-        /* =====================================================================
-           3. YARDIMCI FONKSİYONLAR
-           ===================================================================== */
-        function scaleFreq(baseFreq) {
-            return baseFreq * (state.a4 / 440);
+      <div class="legend">
+        <div class="legend-items">
+          <span><span class="lg-dot" style="background:var(--u-col)"></span>Üst (<span id="lgU">Do</span>)</span>
+          <span><span class="lg-dot" style="background:var(--o-col)"></span>Orta (<span id="lgO">Si♭</span>)</span>
+          <span><span class="lg-dot" style="background:var(--a-col)"></span>Alt (<span id="lgA">Fa</span>)</span>
+        </div>
+        <span>Kilitlemek için burguya dokun</span>
+      </div>
+    </div>
+
+    <div class="courses" id="courseCards"></div>
+
+    <div class="card" style="padding:11px 12px;">
+      <div style="font-size:0.75rem;color:var(--muted);font-weight:700;margin-bottom:7px;">Kulaktan Akort — Referans Tel Sesleri</div>
+      <div class="ref-row" id="refRow"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'baglama_akort_v2';
+      const NOTE_NAMES = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+
+      const KARAR_MAP = {
+        'Do':  { rootMidi: 60, desc: 'Fa – Si♭ – Do' },
+        'Si':  { rootMidi: 59, desc: 'Mi – La – Si' },
+        'Si♭': { rootMidi: 58, desc: 'Mi♭ – La♭ – Si♭' },
+        'Do♯': { rootMidi: 61, desc: 'Fa♯ – Si – Do♯' },
+        'Re':  { rootMidi: 62, desc: 'Sol – Do – Re' },
+        'La':  { rootMidi: 57, desc: 'Re – Sol – La' }
+      };
+
+      const COURSE_COLORS = {
+        U: '#f59e0b',
+        O: '#38bdf8',
+        A: '#34d399'
+      };
+
+      const COURSE_NAMES = {
+        U: 'ÜST TEL',
+        O: 'ORTA TEL',
+        A: 'ALT TEL'
+      };
+
+      const DEFAULT_PEG_MAP = ['U1', 'U2', 'O1', 'O2', 'A1', 'A2', 'A3'];
+
+      const defaultState = {
+        karar: 'Do',
+        alt3Bam: true,
+        a4: 440,
+        noise: 12,
+        vibrate: true,
+        mirror: false,
+        tightenLeftDir: 'cw',
+        pegMap: [...DEFAULT_PEG_MAP]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          const parsed = JSON.parse(raw);
+          const merged = { ...defaultState, ...parsed };
+          if (!Array.isArray(merged.pegMap) || merged.pegMap.length !== 7) {
+            merged.pegMap = [...DEFAULT_PEG_MAP];
+          }
+          if (!KARAR_MAP[merged.karar]) merged.karar = 'Do';
+          return merged;
+        } catch {
+          return { ...defaultState };
         }
-
-        function formatNote(noteIdx, oct) {
-            const s = `${NOTE_SOLFEGE[noteIdx]}${oct}`;
-            const i = `${NOTE_INTL[noteIdx]}${oct}`;
-            if (state.notation === "solfege") return s;
-            if (state.notation === "intl") return i;
-            return `${s} / ${i}`;
-        }
-
-        function freqToMidi(freq) {
-            return 69 + 12 * Math.log2(freq / state.a4);
-        }
-
-        function midiToFreq(midi) {
-            return state.a4 * Math.pow(2, (midi - 69) / 12);
-        }
-
-        function centsOff(detected, target) {
-            return 1200 * Math.log2(detected / target);
-        }
-
-        function getCurrentStrings() {
-            if (state.tuningKey === "kromatik") return [];
-            const preset = TUNING_PRESETS[state.tuningKey];
-            const k = preset.karars[state.kararKey] || preset.karars[preset.defaultKarar];
-            return k.strings.map(st => ({ ...st, freq: scaleFreq(st.freq) }));
-        }
-
-        /* Medyan filtresi: harmonik sıçramalara karşı stabil okuma */
-        function median(arr) {
-            if (!arr.length) return 0;
-            const s = [...arr].sort((a, b) => a - b);
-            const mid = Math.floor(s.length / 2);
-            return s.length % 2 !== 0 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-        }
-
-        function showBanner(msg) {
-            const b = document.getElementById("statusBanner");
-            document.getElementById("statusBannerText").textContent = msg;
-            b.classList.remove("hidden");
-        }
-
-        function hideBanner() {
-            document.getElementById("statusBanner").classList.add("hidden");
-        }
-
-        /* =====================================================================
-           4. SVG SKALA ÇİZİMİ
-           ===================================================================== */
-        function buildGaugeTicks() {
-            const g = document.getElementById("gaugeTicks");
-            g.innerHTML = "";
-            for (let c = -50; c <= 50; c += 5) {
-                const angleDeg = (c / 50) * 75;
-                const rad = (angleDeg - 90) * (Math.PI / 180);
-                const isMajor = c % 10 === 0;
-                const r1 = isMajor ? 114 : 120;
-                const r2 = 128;
-                const x1 = 160 + r1 * Math.cos(rad);
-                const y1 = 160 + r1 * Math.sin(rad);
-                const x2 = 160 + r2 * Math.cos(rad);
-                const y2 = 160 + r2 * Math.sin(rad);
-
-                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-                line.setAttribute("x1", x1);
-                line.setAttribute("y1", y1);
-                line.setAttribute("x2", x2);
-                line.setAttribute("y2", y2);
-                line.setAttribute("stroke", Math.abs(c) <= 5 ? "#2ecc71" : (isMajor ? "#8a8175" : "#4a433b"));
-                line.setAttribute("stroke-width", isMajor ? "2" : "1.2");
-                g.appendChild(line);
-            }
-        }
-
-        /* =====================================================================
-           5. NORMALİZE OTOKORELASYON (YIN BENZERİ) + PARABOLİK İNTERPOLASYON
-           Bam telleri (98-185 Hz) ve çelik teller (220-400 Hz) için optimize
-           ===================================================================== */
-        function detectPitch(buffer, sampleRate) {
-            const size = buffer.length;
-            let rms = 0;
-            for (let i = 0; i < size; i++) {
-                rms += buffer[i] * buffer[i];
-            }
-            rms = Math.sqrt(rms / size);
-
-            // Seviye çubuğunu güncelle
-            const pct = Math.min(100, (rms / 0.14) * 100);
-            document.getElementById("levelBar").style.width = `${pct}%`;
-
-            if (rms < state.noiseGate) {
-                return { freq: -1, rms };
-            }
-
-            // Bağlama için frekans aralığı: 75 Hz – 650 Hz
-            const minPeriod = Math.floor(sampleRate / 650);
-            const maxPeriod = Math.floor(sampleRate / 75);
-            const maxLag = Math.min(maxPeriod, Math.floor(size / 2));
-
-            let bestLag = -1;
-            let bestCorr = 0;
-            const correlations = new Float32Array(maxLag + 1);
-
-            for (let lag = minPeriod; lag <= maxLag; lag++) {
-                let sum = 0;
-                let normA = 0;
-                let normB = 0;
-                const limit = size - lag;
-                for (let i = 0; i < limit; i++) {
-                    const a = buffer[i];
-                    const b = buffer[i + lag];
-                    sum += a * b;
-                    normA += a * a;
-                    normB += b * b;
-                }
-                const denom = Math.sqrt(normA * normB);
-                const corr = denom > 0 ? sum / denom : 0;
-                correlations[lag] = corr;
-            }
-
-            // İlk belirgin tepeyi bul (oktav sıçramasını önler)
-            const threshold = 0.86;
-            let foundPeak = false;
-            for (let lag = minPeriod + 1; lag < maxLag; lag++) {
-                const c = correlations[lag];
-                if (c > threshold && c >= correlations[lag - 1] && c >= correlations[lag + 1]) {
-                    bestLag = lag;
-                    bestCorr = c;
-                    foundPeak = true;
-                    break;
-                }
-            }
-
-            // Eşik üstü ilk tepe yoksa global maksimuma bak
-            if (!foundPeak) {
-                for (let lag = minPeriod; lag <= maxLag; lag++) {
-                    if (correlations[lag] > bestCorr) {
-                        bestCorr = correlations[lag];
-                        bestLag = lag;
-                    }
-                }
-            }
-
-            if (bestLag === -1 || bestCorr < 0.72) {
-                return { freq: -1, rms };
-            }
-
-            // Parabolik interpolasyon (alt-örnek hassasiyet)
-            const y1 = correlations[bestLag - 1] || bestCorr;
-            const y2 = correlations[bestLag];
-            const y3 = correlations[bestLag + 1] || bestCorr;
-            const denom = 2 * (y1 - 2 * y2 + y3);
-            let betterLag = bestLag;
-            if (Math.abs(denom) > 1e-6) {
-                betterLag = bestLag + (y1 - y3) / denom;
-            }
-
-            const freq = sampleRate / betterLag;
-            if (freq < 75 || freq > 650 || !isFinite(freq)) {
-                return { freq: -1, rms };
-            }
-            return { freq, rms };
-        }
-
-        /* =====================================================================
-           6. EKRAN GÜNCELLEME (İBRE, NOTA, YÖNLENDİRME, TİTREŞİM)
-           ===================================================================== */
-        function updateTunerUI(rawFreq) {
-            const tunerCard = document.getElementById("tunerCard");
-            const noteDisplay = document.getElementById("noteDisplay");
-            const detectedHzEl = document.getElementById("detectedHz");
-            const targetHzEl = document.getElementById("targetHz");
-            const directionBadge = document.getElementById("directionBadge");
-            const centsDisplay = document.getElementById("centsDisplay");
-            const needleGroup = document.getElementById("needleGroup");
-            const needleTip = document.getElementById("needleTip");
-            const signalDot = document.getElementById("signalDot");
-            const signalText = document.getElementById("signalText");
-
-            if (!rawFreq || rawFreq <= 0) {
-                signalDot.className = "w-2 h-2 rounded-full bg-[#524a42]";
-                signalText.textContent = (state.isListening || state.isTestMode) ? "Ses bekleniyor" : "Bekliyor";
-                return;
-            }
-
-            // Yumuşatma (son 5 okumanın medyanı)
-            state.freqHistory.push(rawFreq);
-            if (state.freqHistory.length > 5) state.freqHistory.shift();
-            const smoothFreq = median(state.freqHistory);
-
-            signalDot.className = "w-2 h-2 rounded-full bg-[#2ecc71] pulse-dot";
-            signalText.textContent = state.isTestMode ? "Simülasyon" : "Algılanıyor";
-
-            let targetFreq = 0;
-            let label = "—";
-            const strings = getCurrentStrings();
-
-            if (state.tuningKey === "kromatik" || strings.length === 0) {
-                const midi = Math.round(freqToMidi(smoothFreq));
-                targetFreq = midiToFreq(midi);
-                const noteIdx = ((midi % 12) + 12) % 12;
-                const oct = Math.floor(midi / 12) - 1;
-                label = formatNote(noteIdx, oct);
-            } else if (state.lockedIndex !== null && strings[state.lockedIndex]) {
-                const st = strings[state.lockedIndex];
-                targetFreq = st.freq;
-                label = formatNote(st.noteIdx, st.oct);
-            } else {
-                // Otomatik en yakın tel (cent farkına göre)
-                let minAbs = Infinity;
-                let best = strings[0];
-                strings.forEach(st => {
-                    const diff = Math.abs(centsOff(smoothFreq, st.freq));
-                    if (diff < minAbs) {
-                        minAbs = diff;
-                        best = st;
-                    }
-                });
-                targetFreq = best.freq;
-                label = formatNote(best.noteIdx, best.oct);
-            }
-
-            const cents = centsOff(smoothFreq, targetFreq);
-            const clampedCents = Math.max(-50, Math.min(50, cents));
-            const angle = (clampedCents / 50) * 75;
-
-            needleGroup.style.transform = `rotate(${angle}deg)`;
-            noteDisplay.textContent = label;
-            detectedHzEl.textContent = `${smoothFreq.toFixed(1)} Hz`;
-            targetHzEl.textContent = `${targetFreq.toFixed(1)} Hz`;
-            centsDisplay.textContent = `${cents >= 0 ? "+" : ""}${cents.toFixed(1)} cent`;
-
-            const absCents = Math.abs(cents);
-            if (absCents <= 4.5) {
-                tunerCard.classList.add("card-intune");
-                needleTip.setAttribute("fill", "#2ecc71");
-                directionBadge.textContent = "Akort Tamam ✓";
-                directionBadge.className = "px-4 py-1.5 rounded-full text-sm font-bold bg-[#2ecc71]/20 text-[#2ecc71] border border-[#2ecc71]/50";
-
-                // Kısa Android titreşimi (1.5 sn cooldown ile)
-                const now = Date.now();
-                if (state.vibrate && navigator.vibrate && !state.isTestMode && (now - state.lastVibrateTime > 1500)) {
-                    navigator.vibrate(35);
-                    state.lastVibrateTime = now;
-                }
-            } else {
-                tunerCard.classList.remove("card-intune");
-                if (cents > 0) {
-                    const isFar = absCents > 18;
-                    needleTip.setAttribute("fill", isFar ? "#e74c3c" : "#e67e22");
-                    directionBadge.textContent = "Gevşet (Tiz) ↘";
-                    directionBadge.className = isFar
-                        ? "px-4 py-1.5 rounded-full text-sm font-bold bg-[#e74c3c]/20 text-[#e74c3c] border border-[#e74c3c]/40"
-                        : "px-4 py-1.5 rounded-full text-sm font-bold bg-[#e67e22]/20 text-[#e67e22] border border-[#e67e22]/40";
-                } else {
-                    const isFar = absCents > 18;
-                    needleTip.setAttribute("fill", isFar ? "#e74c3c" : "#e67e22");
-                    directionBadge.textContent = "Sık (Pes) ↗";
-                    directionBadge.className = isFar
-                        ? "px-4 py-1.5 rounded-full text-sm font-bold bg-[#e74c3c]/20 text-[#e74c3c] border border-[#e74c3c]/40"
-                        : "px-4 py-1.5 rounded-full text-sm font-bold bg-[#e67e22]/20 text-[#e67e22] border border-[#e67e22]/40";
-                }
-            }
-        }
-
-        /* =====================================================================
-           7. MIZRAPLI REFERANS SESİ (Web Audio Armonik Zarf Sentezi)
-           ===================================================================== */
-        function playReferenceTone(freq) {
-            try {
-                if (!state.audioCtx) {
-                    state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (state.audioCtx.state === "suspended") {
-                    state.audioCtx.resume();
-                }
-
-                const ctx = state.audioCtx;
-                const now = ctx.currentTime;
-                const duration = 2.0;
-
-                const master = ctx.createGain();
-                master.gain.setValueAtTime(0.001, now);
-                master.gain.linearRampToValueAtTime(0.32, now + 0.012);
-                master.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-                // Bağlama benzeri hafif parlak armonik yapı
-                const harmonics = [
-                    { mult: 1, amp: 1.0 },
-                    { mult: 2, amp: 0.48 },
-                    { mult: 3, amp: 0.24 },
-                    { mult: 4, amp: 0.12 }
-                ];
-
-                const filter = ctx.createBiquadFilter();
-                filter.type = "lowpass";
-                filter.frequency.setValueAtTime(Math.min(4200, freq * 8), now);
-                filter.frequency.exponentialRampToValueAtTime(Math.max(600, freq * 2), now + duration * 0.7);
-
-                filter.connect(master);
-                master.connect(ctx.destination);
-
-                harmonics.forEach(h => {
-                    const osc = ctx.createOscillator();
-                    const g = ctx.createGain();
-                    osc.type = h.mult === 1 ? "triangle" : "sine";
-                    osc.frequency.setValueAtTime(freq * h.mult, now);
-                    g.gain.setValueAtTime(h.amp, now);
-                    osc.connect(g);
-                    g.connect(filter);
-                    osc.start(now);
-                    osc.stop(now + duration);
-                });
-            } catch (e) {
-                showBanner("Referans sesi çalınırken bir sorun oluştu.");
-            }
-        }
-
-        /* =====================================================================
-           8. MİKROFON BAŞLAT / DURDUR + WAKE LOCK
-           ===================================================================== */
-        async function requestWakeLock() {
-            if (!state.wakeLockEnabled || !("wakeLock" in navigator)) return;
-            try {
-                state.wakeLockObj = await navigator.wakeLock.request("screen");
-            } catch (e) {
-                // Desteklenmiyor veya pil tasarrufu aktif
-            }
-        }
-
-        function releaseWakeLock() {
-            if (state.wakeLockObj) {
-                state.wakeLockObj.release().catch(() => {});
-                state.wakeLockObj = null;
-            }
-        }
-
-        async function startMic() {
-            stopTestMode();
-            hideBanner();
-
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                showBanner("Tarayıcınız mikrofon erişimini desteklemiyor veya önizleme penceresi kısıtlıyor. Dosyayı indirip doğrudan Chrome'da açabilir ya da 'Test Modu'nu kullanabilirsiniz.");
-                return;
-            }
-
-            try {
-                state.micStream = await navigator.mediaDevices.getUserMedia({
-                    audio: {
-                        echoCancellation: false,
-                        noiseSuppression: false,
-                        autoGainControl: false
-                    }
-                });
-
-                state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if (state.audioCtx.state === "suspended") await state.audioCtx.resume();
-
-                const source = state.audioCtx.createMediaStreamSource(state.micStream);
-                state.analyser = state.audioCtx.createAnalyser();
-                state.analyser.fftSize = 4096;
-                source.connect(state.analyser);
-
-                state.isListening = true;
-                state.freqHistory = [];
-                updateMicButtonUI();
-                requestWakeLock();
-
-                const buffer = new Float32Array(state.analyser.fftSize);
-                function loop() {
-                    if (!state.isListening) return;
-                    state.analyser.getFloatTimeDomainData(buffer);
-                    const { freq } = detectPitch(buffer, state.audioCtx.sampleRate);
-                    updateTunerUI(freq);
-                    state.rafId = requestAnimationFrame(loop);
-                }
-                loop();
-            } catch (err) {
-                showBanner("Tarayıcı önizlemesi mikrofon iznini kısıtlıyor olabilir; dosyayı indirip doğrudan Chrome'da açabilirsiniz. İbreyi denemek için 'Test Modu'na dokunun.");
-                stopMic();
-            }
-        }
-
-        function stopMic() {
-            state.isListening = false;
-            if (state.rafId) cancelAnimationFrame(state.rafId);
-            if (state.micStream) {
-                state.micStream.getTracks().forEach(t => t.stop());
-                state.micStream = null;
-            }
-            document.getElementById("levelBar").style.width = "0%";
-            updateMicButtonUI();
-            releaseWakeLock();
-        }
-
-        function updateMicButtonUI() {
-            const btn = document.getElementById("btnToggleMic");
-            const txt = document.getElementById("btnMicText");
-            if (state.isListening) {
-                btn.className = "col-span-8 h-14 rounded-2xl bg-[#e74c3c] active:scale-[0.98] text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-[#e74c3c]/20 transition";
-                txt.textContent = "Mikrofonu Durdur";
-            } else {
-                btn.className = "col-span-8 h-14 rounded-2xl bg-[#d99b43] hover:bg-[#e3a854] active:scale-[0.98] text-[#14100c] font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-[#d99b43]/15 transition";
-                txt.textContent = "Mikrofonu Başlat";
-            }
-        }
-
-        /* =====================================================================
-           9. TEST / SİMÜLASYON MODU
-           ===================================================================== */
-        function toggleTestMode() {
-            if (state.isTestMode) {
-                stopTestMode();
-                return;
-            }
-            stopMic();
-            hideBanner();
-            state.isTestMode = true;
-            state.freqHistory = [];
-            document.getElementById("btnTestText").textContent = "Durdur";
-            document.getElementById("btnTestMode").classList.add("border-[#d99b43]", "bg-[#2a2117]");
-
-            state.testTimer = setInterval(() => {
-                state.testPhase += 0.14;
-                const strings = getCurrentStrings();
-                let base = scaleFreq(261.63);
-                if (strings.length > 0) {
-                    const idx = state.lockedIndex !== null ? state.lockedIndex : 0;
-                    base = strings[idx].freq;
-                }
-                const simulatedCents = Math.sin(state.testPhase) * 28;
-                const simFreq = base * Math.pow(2, simulatedCents / 1200);
-                document.getElementById("levelBar").style.width = `${35 + Math.abs(Math.cos(state.testPhase)) * 45}%`;
-                updateTunerUI(simFreq);
-            }, 60);
-        }
-
-        function stopTestMode() {
-            state.isTestMode = false;
-            if (state.testTimer) {
-                clearInterval(state.testTimer);
-                state.testTimer = null;
-            }
-            document.getElementById("btnTestText").textContent = "Test Modu";
-            document.getElementById("btnTestMode").classList.remove("border-[#d99b43]", "bg-[#2a2117]");
-            document.getElementById("levelBar").style.width = "0%";
-        }
-
-        /* =====================================================================
-           10. ARAYÜZ RENDER (KARAR SEÇİCİ & TEL KARTLARI)
-           ===================================================================== */
-        function updateHeaderSub() {
-            const lockTxt = state.lockedIndex !== null ? "Kilitli Tel" : "Oto Algılama";
-            document.getElementById("headerSub").textContent = `A4 = ${state.a4} Hz · ${lockTxt}`;
-            document.getElementById("modeBadge").textContent =
-                state.tuningKey === "kromatik" ? "Kromatik (Serbest)" :
-                (state.lockedIndex !== null ? "Tel Kilitli" : "Otomatik Tel");
-        }
-
-        function populateKararSelect() {
-            const wrap = document.getElementById("kararWrapper");
-            const sel = document.getElementById("kararSelect");
-
-            if (state.tuningKey === "kromatik") {
-                wrap.classList.add("opacity-40", "pointer-events-none");
-                sel.innerHTML = `<option>Otomatik</option>`;
-                return;
-            }
-
-            wrap.classList.remove("opacity-40", "pointer-events-none");
-            const preset = TUNING_PRESETS[state.tuningKey];
-            if (!preset.karars[state.kararKey]) {
-                state.kararKey = preset.defaultKarar;
-            }
-
-            sel.innerHTML = "";
-            Object.entries(preset.karars).forEach(([k, val]) => {
-                const opt = document.createElement("option");
-                opt.value = k;
-                opt.textContent = val.label;
-                if (k === state.kararKey) opt.selected = true;
-                sel.appendChild(opt);
-            });
-        }
-
-        function renderStrings() {
-            const container = document.getElementById("stringsContainer");
-            container.innerHTML = "";
-
-            if (state.tuningKey === "kromatik") {
-                container.innerHTML = `
-                    <div class="card p-4 text-center text-xs text-[#a89f91]">
-                        Kromatik mod aktif. Mikrofon 12 eşit aralıklı notayı (Do–Si / C–B) otomatik olarak algılar.
-                    </div>`;
-                updateHeaderSub();
-                return;
-            }
-
-            const strings = getCurrentStrings();
-            strings.forEach((st, idx) => {
-                const isLocked = state.lockedIndex === idx;
-                const el = document.createElement("div");
-                el.className = `card p-3 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition ${isLocked ? "card-active" : ""}`;
-
-                el.innerHTML = `
-                    <div class="flex items-center gap-3 flex-1 min-w-0">
-                        <div class="w-10 flex flex-col items-center justify-center shrink-0">
-                            <div class="w-8 rounded-full bg-gradient-to-r from-[#8f672e] via-[#d99b43] to-[#8f672e]" style="height: ${st.thickness}px;"></div>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="text-sm font-bold text-[#f5f2ed] truncate">${formatNote(st.noteIdx, st.oct)}</span>
-                                ${isLocked ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#d99b43]/20 text-[#d99b43] font-semibold">Kilitli</span>` : ""}
-                            </div>
-                            <p class="text-[11px] text-[#a89f91] truncate">${st.group} · ${st.sub}</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <span class="text-xs font-semibold text-[#d99b43] tabular-nums">${st.freq.toFixed(1)} Hz</span>
-                        <button type="button" class="play-btn w-10 h-10 rounded-xl bg-[#221f1c] border border-[#362e26] flex items-center justify-center text-[#d99b43] active:scale-90 transition" title="Referans sesi çal">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                                <path d="M15.54 8.46a5 5 0 010 7.07"/>
-                                <path d="M19.07 4.93a10 10 0 010 14.14"/>
-                            </svg>
-                        </button>
-                    </div>
-                `;
-
-                el.addEventListener("click", (e) => {
-                    if (e.target.closest(".play-btn")) return;
-                    state.lockedIndex = (state.lockedIndex === idx) ? null : idx;
-                    renderStrings();
-                });
-
-                el.querySelector(".play-btn").addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    playReferenceTone(st.freq);
-                });
-
-                container.appendChild(el);
-            });
-
-            updateHeaderSub();
-        }
-
-        /* =====================================================================
-           11. OLAY DİNLEYİCİLERİ VE BAŞLATMA
-           ===================================================================== */
-        window.addEventListener("DOMContentLoaded", () => {
-            buildGaugeTicks();
-            populateKararSelect();
-            renderStrings();
-
-            document.getElementById("tuningSelect").addEventListener("change", (e) => {
-                state.tuningKey = e.target.value;
-                state.lockedIndex = null;
-                populateKararSelect();
-                renderStrings();
-            });
-
-            document.getElementById("kararSelect").addEventListener("change", (e) => {
-                state.kararKey = e.target.value;
-                state.lockedIndex = null;
-                renderStrings();
-            });
-
-            document.getElementById("btnAutoMode").addEventListener("click", () => {
-                state.lockedIndex = null;
-                renderStrings();
-            });
-
-            document.getElementById("btnToggleMic").addEventListener("click", () => {
-                if (state.isListening) stopMic();
-                else startMic();
-            });
-
-            document.getElementById("btnTestMode").addEventListener("click", toggleTestMode);
-
-            // Ayarlar Modal
-            const settingsModal = document.getElementById("settingsModal");
-            document.getElementById("btnOpenSettings").addEventListener("click", () => settingsModal.classList.remove("hidden"));
-            document.getElementById("btnCloseSettings").addEventListener("click", () => settingsModal.classList.add("hidden"));
-            settingsModal.addEventListener("click", (e) => {
-                if (e.target === settingsModal) settingsModal.classList.add("hidden");
-            });
-
-            // A4 Kalibrasyon
-            const a4Slider = document.getElementById("a4Slider");
-            a4Slider.addEventListener("input", (e) => {
-                state.a4 = Number(e.target.value);
-                document.getElementById("a4ValueText").textContent = `${state.a4} Hz`;
-                renderStrings();
-            });
-            document.getElementById("btnResetA4").addEventListener("click", () => {
-                state.a4 = 440;
-                a4Slider.value = 440;
-                document.getElementById("a4ValueText").textContent = "440 Hz";
-                renderStrings();
-            });
-
-            // Gürültü Eşiği
-            document.getElementById("noiseGateSlider").addEventListener("input", (e) => {
-                state.noiseGate = Number(e.target.value);
-                document.getElementById("noiseGateText").textContent = state.noiseGate.toFixed(3);
-            });
-
-            // Nota Gösterimi
-            document.querySelectorAll(".notation-btn").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    state.notation = btn.dataset.notation;
-                    document.querySelectorAll(".notation-btn").forEach(b => {
-                        b.className = "notation-btn py-2 rounded-xl text-xs font-semibold border border-[#2e2924] bg-[#181614] text-[#a89f91]";
-                    });
-                    btn.className = "notation-btn py-2 rounded-xl text-xs font-semibold border border-[#d99b43] bg-[#2a2117] text-[#d99b43]";
-                    renderStrings();
-                });
-            });
-
-            // Titreşim & Wake Lock
-            document.getElementById("toggleVibrate").addEventListener("change", (e) => {
-                state.vibrate = e.target.checked;
-            });
-            document.getElementById("toggleWakeLock").addEventListener("change", (e) => {
-                state.wakeLockEnabled = e.target.checked;
-                if (state.wakeLockEnabled && state.isListening) requestWakeLock();
-                else releaseWakeLock();
-            });
-
-            // Kurulum Penceresi
-            const installModal = document.getElementById("installModal");
-            document.getElementById("btnInstallHelp").addEventListener("click", () => installModal.classList.remove("hidden"));
-            document.getElementById("btnCloseInstall").addEventListener("click", () => installModal.classList.add("hidden"));
-            document.getElementById("btnCloseInstallOk").addEventListener("click", () => installModal.classList.add("hidden"));
-            installModal.addEventListener("click", (e) => {
-                if (e.target === installModal) installModal.classList.add("hidden");
-            });
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      const state = loadState();
+      let lockTarget = null; // null | 'U' | 'O' | 'A' | 'U1'..'A3'
+      let editMode = false;
+      let selectedPegForEdit = null;
+
+      // Audio runtime
+      let audioCtx = null;
+      let analyser = null;
+      let micStream = null;
+      let micRunning = false;
+      let rafId = null;
+      let wakeLock = null;
+      let testMode = false;
+      let testFreq = 349.23;
+      let activeRefSrc = null;
+      let activeRefId = null;
+
+      // Smoothing & trend
+      const medianBuf = [];
+      let smoothCents = 0;
+      let lastVibeAt = 0;
+      let inTuneSince = 0;
+      let freqHistory = [];
+      let wrongCandidate = null;
+      let wrongFrames = 0;
+      let lastDetectedPeg = null;
+      let lastDisplayState = {
+        freq: null,
+        cents: 0,
+        targetStr: null,
+        detectedStr: null,
+        wrongStr: null,
+        trendMsg: '',
+        trendCls: ''
+      };
+
+      const el = {
+        subtitle: document.getElementById('subtitleLabel'),
+        btnMic: document.getElementById('btnMic'),
+        btnTest: document.getElementById('btnTest'),
+        btnSettings: document.getElementById('btnSettings'),
+        settingsPanel: document.getElementById('settingsPanel'),
+        kararSelect: document.getElementById('kararSelect'),
+        alt3Select: document.getElementById('alt3Select'),
+        tightenSelect: document.getElementById('tightenSelect'),
+        a4Range: document.getElementById('a4Range'),
+        a4Val: document.getElementById('a4Val'),
+        noiseRange: document.getElementById('noiseRange'),
+        noiseVal: document.getElementById('noiseVal'),
+        vibCheck: document.getElementById('vibCheck'),
+        btnResetMap: document.getElementById('btnResetMap'),
+        wrongAlert: document.getElementById('wrongAlert'),
+        statusDot: document.getElementById('statusDot'),
+        statusText: document.getElementById('statusText'),
+        lockLabel: document.getElementById('lockLabel'),
+        noteDisplay: document.getElementById('noteDisplay'),
+        freqDisplay: document.getElementById('freqDisplay'),
+        targetDisplay: document.getElementById('targetDisplay'),
+        needle: document.getElementById('needle'),
+        actionChip: document.getElementById('actionChip'),
+        trendLine: document.getElementById('trendLine'),
+        testBox: document.getElementById('testBox'),
+        testRange: document.getElementById('testRange'),
+        testFreqVal: document.getElementById('testFreqVal'),
+        btnTestOff: document.getElementById('btnTestOff'),
+        testQuickRow: document.getElementById('testQuickRow'),
+        svg: document.getElementById('headstockSvg'),
+        btnMirror: document.getElementById('btnMirror'),
+        btnEditMap: document.getElementById('btnEditMap'),
+        editHint: document.getElementById('editHint'),
+        editHintText: document.getElementById('editHintText'),
+        pickerGrid: document.getElementById('pickerGrid'),
+        courseCards: document.getElementById('courseCards'),
+        refRow: document.getElementById('refRow'),
+        lgU: document.getElementById('lgU'),
+        lgO: document.getElementById('lgO'),
+        lgA: document.getElementById('lgA')
+      };
+
+      function midiToFreq(midi) {
+        return state.a4 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function midiToName(midi) {
+        const name = NOTE_NAMES[((midi % 12) + 12) % 12];
+        const oct = Math.floor(midi / 12) - 1;
+        return { name, oct, full: name + oct };
+      }
+
+      function centsBetween(f, target) {
+        return 1200 * Math.log2(f / target);
+      }
+
+      function getStrings() {
+        const root = KARAR_MAP[state.karar].rootMidi;
+        const def = [
+          { id: 'U1', course: 'U', short: 'Ü1', sub: 'Bam',  midi: root - 12, isBam: true },
+          { id: 'U2', course: 'U', short: 'Ü2', sub: 'İnce', midi: root,      isBam: false },
+          { id: 'O1', course: 'O', short: 'O1', sub: 'Orta', midi: root - 2,  isBam: false },
+          { id: 'O2', course: 'O', short: 'O2', sub: 'Orta', midi: root - 2,  isBam: false },
+          { id: 'A1', course: 'A', short: 'A1', sub: 'İnce', midi: root + 5,  isBam: false },
+          { id: 'A2', course: 'A', short: 'A2', sub: 'İnce', midi: root + 5,  isBam: false },
+          {
+            id: 'A3', course: 'A', short: 'A3',
+            sub: state.alt3Bam ? 'Bam' : 'İnce',
+            midi: state.alt3Bam ? root - 7 : root + 5,
+            isBam: state.alt3Bam
+          }
+        ];
+        return def.map(s => {
+          const n = midiToName(s.midi);
+          return {
+            ...s,
+            noteName: n.name,
+            oct: n.oct,
+            fullNote: n.full,
+            freq: midiToFreq(s.midi),
+            color: COURSE_COLORS[s.course]
+          };
         });
-    </script>
+      }
+
+      function getStringById(id) {
+        return getStrings().find(s => s.id === id) || null;
+      }
+
+      function getPegGeometry(idx) {
+        // 0..3 sol sütun (aşağıdan yukarı), 4..6 sağ sütun (yukarıdan aşağı)
+        const base = [
+          { side: 'L', kx: 112, ky: 202, px: 174, py: 202, nx: 174 },
+          { side: 'L', kx: 112, ky: 152, px: 182, py: 152, nx: 182 },
+          { side: 'L', kx: 112, ky: 102, px: 192, py: 102, nx: 192 },
+          { side: 'L', kx: 112, ky: 52,  px: 201, py: 52,  nx: 201 },
+          { side: 'R', kx: 288, ky: 70,  px: 212, py: 70,  nx: 212 },
+          { side: 'R', kx: 288, ky: 132, px: 220, py: 132, nx: 220 },
+          { side: 'R', kx: 288, ky: 194, px: 228, py: 194, nx: 228 }
+        ][idx];
+
+        if (!state.mirror) return base;
+        return {
+          side: base.side === 'L' ? 'R' : 'L',
+          kx: 400 - base.kx,
+          ky: base.ky,
+          px: 400 - base.px,
+          py: base.py,
+          nx: 400 - base.nx
+        };
+      }
+
+      function tightenDirForSide(side) {
+        // Standart karşılıklı sarım: sağ sütun sol sütunun tersine döner
+        if (side === 'L') return state.tightenLeftDir;
+        return state.tightenLeftDir === 'cw' ? 'ccw' : 'cw';
+      }
+
+      function syncSettingsUI() {
+        const k = KARAR_MAP[state.karar];
+        el.subtitle.textContent = `Kısa Sap · ${state.karar} Karar (${k.desc})`;
+        el.kararSelect.value = state.karar;
+        el.alt3Select.value = state.alt3Bam ? 'bam' : 'steel';
+        el.tightenSelect.value = state.tightenLeftDir;
+        el.a4Range.value = String(state.a4);
+        el.a4Val.textContent = `${state.a4} Hz`;
+        el.noiseRange.value = String(state.noise);
+        el.noiseVal.textContent = String(state.noise);
+        el.vibCheck.checked = state.vibrate;
+        el.btnMirror.classList.toggle('active', state.mirror);
+        el.btnEditMap.classList.toggle('active', editMode);
+        el.btnEditMap.textContent = editMode ? 'Bitti' : 'Burguları Eşle';
+        el.editHint.classList.toggle('show', editMode);
+
+        const strs = getStrings();
+        el.lgU.textContent = strs.find(s => s.id === 'U2').noteName;
+        el.lgO.textContent = strs.find(s => s.id === 'O1').noteName;
+        el.lgA.textContent = strs.find(s => s.id === 'A1').noteName;
+
+        renderCourseCards();
+        renderRefRow();
+        renderPicker();
+        updateLockLabel();
+        renderHeadstock();
+      }
+
+      function updateLockLabel() {
+        if (!lockTarget) {
+          el.lockLabel.textContent = 'Otomatik Tel Algılama';
+          return;
+        }
+        if (lockTarget.length === 1) {
+          el.lockLabel.textContent = `Kilitli: ${COURSE_NAMES[lockTarget]}`;
+        } else {
+          const s = getStringById(lockTarget);
+          el.lockLabel.textContent = `Kilitli: ${s.short} (${s.fullNote})`;
+        }
+      }
+
+      function renderCourseCards() {
+        const strs = getStrings();
+        const groups = [
+          { id: 'U', title: 'Üst Tel', main: strs.find(s => s.id === 'U2'), hzText: `${Math.round(strs[0].freq)} / ${Math.round(strs[1].freq)} Hz` },
+          { id: 'O', title: 'Orta Tel', main: strs.find(s => s.id === 'O1'), hzText: `${strs[2].freq.toFixed(1)} Hz` },
+          {
+            id: 'A', title: 'Alt Tel', main: strs.find(s => s.id === 'A1'),
+            hzText: state.alt3Bam ? `${Math.round(strs[6].freq)} / ${Math.round(strs[4].freq)} Hz` : `${strs[4].freq.toFixed(1)} Hz`
+          }
+        ];
+
+        el.courseCards.innerHTML = '';
+        for (const g of groups) {
+          const btn = document.createElement('button');
+          btn.className = 'course-btn';
+          const isLocked = lockTarget === g.id || (lockTarget && lockTarget[0] === g.id);
+          if (isLocked) btn.classList.add(`locked-${g.id}`);
+          btn.innerHTML = `
+            <span class="c-name">${g.title}</span>
+            <span class="c-note" style="color:${COURSE_COLORS[g.id]}">${g.main.noteName}</span>
+            <span class="c-hz">${g.hzText}</span>
+          `;
+          btn.addEventListener('click', () => {
+            lockTarget = (lockTarget === g.id) ? null : g.id;
+            resetPitchState();
+            syncSettingsUI();
+          });
+          el.courseCards.appendChild(btn);
+        }
+      }
+
+      function renderRefRow() {
+        const strs = getStrings();
+        const refs = [
+          strs.find(s => s.id === 'U1'),
+          strs.find(s => s.id === 'U2'),
+          strs.find(s => s.id === 'O1'),
+          strs.find(s => s.id === 'A1')
+        ];
+        if (state.alt3Bam) refs.push(strs.find(s => s.id === 'A3'));
+
+        el.refRow.innerHTML = '';
+        el.testQuickRow.innerHTML = '';
+
+        for (const s of refs) {
+          const b = document.createElement('button');
+          b.className = 'ref-chip' + (activeRefId === s.id ? ' active' : '');
+          b.style.borderColor = activeRefId === s.id ? s.color : '';
+          b.innerHTML = `<span class="lg-dot" style="background:${s.color};margin:0;"></span>${s.short === 'A1' ? 'Alt' : s.short === 'O1' ? 'Orta' : s.short} ${s.fullNote}`;
+          b.addEventListener('click', () => playRefTone(s));
+          el.refRow.appendChild(b);
+
+          const tb = document.createElement('button');
+          tb.className = 'ref-chip';
+          tb.textContent = `${s.short} ${Math.round(s.freq)}Hz`;
+          tb.addEventListener('click', () => {
+            testFreq = s.freq;
+            el.testRange.value = String(testFreq.toFixed(1));
+            el.testFreqVal.textContent = `${testFreq.toFixed(1)} Hz`;
+            processPitch(testFreq);
+          });
+          el.testQuickRow.appendChild(tb);
+        }
+      }
+
+      function renderPicker() {
+        el.pickerGrid.innerHTML = '';
+        if (!editMode) return;
+        if (selectedPegForEdit === null) {
+          el.editHintText.innerHTML = '<strong>Düzenleme modu açık:</strong> Önce sazında yerini değiştirmek istediğin <strong>burguya dokun</strong>.';
+          return;
+        }
+        const curStrId = state.pegMap[selectedPegForEdit];
+        el.editHintText.innerHTML = `<strong>Seçili burgu (${selectedPegForEdit + 1})</strong> şu an <strong>${curStrId}</strong>. Aşağıdan hangi tel olacağını seç (mevcut burgu ile yer değiştirir):`;
+
+        for (const s of getStrings()) {
+          const btn = document.createElement('button');
+          btn.className = 'picker-btn';
+          const isCur = s.id === curStrId;
+          btn.style.borderColor = isCur ? '#fff' : s.color;
+          btn.style.background = isCur ? s.color : 'var(--card-2)';
+          btn.style.color = isCur ? '#050507' : '#f3f4f6';
+          btn.textContent = `${s.short} · ${s.fullNote} ${s.sub}`;
+          btn.addEventListener('click', () => {
+            const otherIdx = state.pegMap.indexOf(s.id);
+            if (otherIdx !== -1 && otherIdx !== selectedPegForEdit) {
+              const tmp = state.pegMap[selectedPegForEdit];
+              state.pegMap[selectedPegForEdit] = s.id;
+              state.pegMap[otherIdx] = tmp;
+              saveState();
+            }
+            selectedPegForEdit = null;
+            renderPicker();
+            renderHeadstock();
+          });
+          el.pickerGrid.appendChild(btn);
+        }
+      }
+
+      function renderHeadstock() {
+        const strs = getStrings();
+        const st = lastDisplayState;
+        const targetId = st.targetStr ? st.targetStr.id : null;
+        const wrongId = st.wrongStr ? st.wrongStr.id : null;
+        const detectedId = st.detectedStr ? st.detectedStr.id : null;
+
+        let html = `
+          <defs>
+            <marker id="arrAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+              <path d="M 1 1 L 9 5 L 1 9 z" fill="#f59e0b" />
+            </marker>
+            <marker id="arrCyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+              <path d="M 1 1 L 9 5 L 1 9 z" fill="#38bdf8" />
+            </marker>
+            <linearGradient id="woodGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#3c2a1c" />
+              <stop offset="50%" stop-color="#583e28" />
+              <stop offset="100%" stop-color="#312217" />
+            </linearGradient>
+          </defs>
+
+          <!-- Burguluk Gövdesi -->
+          <path d="M 164 252 L 160 44 Q 160 16 200 14 Q 240 16 240 44 L 236 252 Z"
+                fill="url(#woodGrad)" stroke="#6d4e34" stroke-width="1.5" />
+          <!-- Üst Eşik -->
+          <rect x="158" y="244" width="84" height="9" rx="3" fill="#e5e7eb" />
+          <text x="200" y="264" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">Üst Eşik (Sap aşağıda)</text>
+        `;
+
+        // Önce teller ve burgu milleri
+        for (let i = 0; i < 7; i++) {
+          const sId = state.pegMap[i];
+          const s = strs.find(x => x.id === sId);
+          const g = getPegGeometry(i);
+
+          const isTargetMatch = isPegTargeted(s, targetId, detectedId);
+          const isWrongPeg = wrongId && (s.id === wrongId || (st.wrongStr.course === s.course && s.isBam === st.wrongStr.isBam));
+
+          // Tel çizgisi (eşikten pim deliğine)
+          const strokeW = s.isBam ? 2.6 : 1.3;
+          const strOpacity = isTargetMatch || isWrongPeg ? 1 : 0.52;
+          html += `<line x1="${g.nx}" y1="244" x2="${g.px}" y2="${g.py}" stroke="${isWrongPeg ? '#ef4444' : s.color}" stroke-width="${strokeW}" opacity="${strOpacity}" />`;
+
+          // Burgu mili (saplama)
+          html += `<line x1="${g.kx}" y1="${g.ky}" x2="${g.px}" y2="${g.py}" stroke="#1f1610" stroke-width="5.5" stroke-linecap="round" />`;
+          html += `<line x1="${g.kx}" y1="${g.ky}" x2="${g.px}" y2="${g.py}" stroke="${isTargetMatch ? s.color : '#6b4f39'}" stroke-width="2" stroke-linecap="round" opacity="${isTargetMatch ? 0.9 : 0.45}" />`;
+
+          // Tel sarım halkası (burguluk üstü pim)
+          html += `<circle cx="${g.px}" cy="${g.py}" r="4.8" fill="#18120d" stroke="${isWrongPeg ? '#ef4444' : s.color}" stroke-width="1.6" />`;
+        }
+
+        // Burgu başları, animasyon okları ve etiketler
+        for (let i = 0; i < 7; i++) {
+          const sId = state.pegMap[i];
+          const s = strs.find(x => x.id === sId);
+          const g = getPegGeometry(i);
+
+          const isEditSelected = editMode && selectedPegForEdit === i;
+          const isLockedThis = lockTarget === s.id || (lockTarget === s.course);
+          const isActivePitch = st.freq !== null && isPegTargeted(s, targetId, detectedId) && !st.wrongStr;
+          const isWrongPeg = wrongId && (s.id === wrongId || (st.wrongStr.course === s.course && s.isBam === st.wrongStr.isBam));
+          const inTuneHere = isActivePitch && Math.abs(st.cents) <= 4;
+          const needTighten = isActivePitch && st.cents < -4;
+          const needLoosen = isActivePitch && st.cents > 4;
+
+          const knobFill = isWrongPeg ? '#451212'
+            : inTuneHere ? '#0d361d'
+            : isActivePitch || isLockedThis || isEditSelected ? '#1a2232'
+            : '#141821';
+
+          const knobStroke = isEditSelected ? '#fff'
+            : isWrongPeg ? '#ef4444'
+            : inTuneHere ? '#22c55e'
+            : s.color;
+
+          const strokeW = (isEditSelected || isActivePitch || isWrongPeg || isLockedThis) ? 2.6 : 1.5;
+
+          const labelX = g.side === 'L' ? g.kx - 28 : g.kx + 28;
+          const anchor = g.side === 'L' ? 'end' : 'start';
+          const hitX = g.side === 'L' ? 4 : g.kx - 24;
+          const hitW = g.side === 'L' ? g.kx + 20 : 396 - (g.kx - 24);
+
+          html += `<g class="peg-group" data-peg="${i}">`;
+          html += `<rect x="${hitX}" y="${g.ky - 22}" width="${hitW}" height="44" fill="transparent" />`;
+
+          // Vurgu halkası
+          if (isActivePitch || isWrongPeg || isEditSelected) {
+            const ringCol = isEditSelected ? '#ffffff' : isWrongPeg ? '#ef4444' : inTuneHere ? '#22c55e' : s.color;
+            html += `<circle class="pulse-ring" cx="${g.kx}" cy="${g.ky}" r="18" fill="none" stroke="${ringCol}" stroke-width="2.5" />`;
+          }
+
+          // Sıkma / gevşetme dönüş oku
+          if ((needTighten || needLoosen) && !editMode) {
+            const tDir = tightenDirForSide(g.side);
+            const arrowDir = needTighten ? tDir : (tDir === 'cw' ? 'ccw' : 'cw');
+            const marker = needTighten ? 'url(#arrAmber)' : 'url(#arrCyan)';
+            const strokeC = needTighten ? '#f59e0b' : '#38bdf8';
+            const d = arrowDir === 'cw'
+              ? `M ${g.kx - 15} ${g.ky - 13} A 20 20 0 0 1 ${g.kx + 15} ${g.ky - 13}`
+              : `M ${g.kx + 15} ${g.ky - 13} A 20 20 0 0 0 ${g.kx - 15} ${g.ky - 13}`;
+            html += `<path d="${d}" fill="none" stroke="${strokeC}" stroke-width="2.3" stroke-linecap="round" marker-end="${marker}" />`;
+          }
+
+          // Burgu düğmesi
+          html += `<circle cx="${g.kx}" cy="${g.ky}" r="13.5" fill="${knobFill}" stroke="${knobStroke}" stroke-width="${strokeW}" />`;
+          html += `<text x="${g.kx}" y="${g.ky + 4}" text-anchor="middle" fill="${inTuneHere ? '#86efac' : '#f8fafc'}" font-size="9.5" font-weight="800">${inTuneHere ? '✓' : s.short}</text>`;
+
+          // Dış etiketler
+          html += `<text x="${labelX}" y="${g.ky - 2}" text-anchor="${anchor}" fill="${isWrongPeg ? '#fca5a5' : '#f1f5f9'}" font-size="11.5" font-weight="700">${s.fullNote}</text>`;
+          const subTxt = isWrongPeg ? 'YANLIŞ TEL!' : (inTuneHere ? 'TAMAM' : `${s.sub} · ${Math.round(s.freq)}Hz`);
+          const subCol = isWrongPeg ? '#f87171' : (inTuneHere ? '#4ade80' : '#94a3b8');
+          html += `<text x="${labelX}" y="${g.ky + 11}" text-anchor="${anchor}" fill="${subCol}" font-size="9.2" font-weight="600">${subTxt}</text>`;
+          html += `</g>`;
+        }
+
+        el.svg.innerHTML = html;
+
+        el.svg.querySelectorAll('.peg-group').forEach(node => {
+          node.addEventListener('click', () => {
+            const idx = Number(node.getAttribute('data-peg'));
+            if (editMode) {
+              selectedPegForEdit = (selectedPegForEdit === idx) ? null : idx;
+              renderPicker();
+              renderHeadstock();
+              return;
+            }
+            const sId = state.pegMap[idx];
+            lockTarget = (lockTarget === sId) ? null : sId;
+            resetPitchState();
+            syncSettingsUI();
+          });
+        });
+      }
+
+      function isPegTargeted(s, targetId, detectedId) {
+        if (lockTarget) {
+          if (lockTarget.length === 1) return s.course === lockTarget;
+          return s.id === lockTarget;
+        }
+        if (detectedId) {
+          return s.id === detectedId;
+        }
+        return targetId ? s.id === targetId : false;
+      }
+
+      function resetPitchState() {
+        medianBuf.length = 0;
+        freqHistory = [];
+        wrongCandidate = null;
+        wrongFrames = 0;
+        inTuneSince = 0;
+        lastDisplayState = {
+          freq: null, cents: 0, targetStr: null, detectedStr: null, wrongStr: null, trendMsg: '', trendCls: ''
+        };
+        el.wrongAlert.classList.remove('show', 'danger');
+        el.trendLine.textContent = '';
+        el.trendLine.className = 'trend-line';
+      }
+
+      function pickTargetAndDetection(freq) {
+        const strs = getStrings();
+        // Benzersiz ses gruplarını (aynı nota ve oktav olanları) karşılaştır
+        let nearest = strs[0];
+        let nearestDist = Math.abs(centsBetween(freq, strs[0].freq));
+        for (const s of strs) {
+          const d = Math.abs(centsBetween(freq, s.freq));
+          if (d < nearestDist) {
+            nearestDist = d;
+            nearest = s;
+          }
+        }
+
+        if (!lockTarget) {
+          return { target: nearest, detected: nearest, wrong: null };
+        }
+
+        let target = null;
+        if (lockTarget.length === 1) {
+          const group = strs.filter(s => s.course === lockTarget);
+          target = group[0];
+          let minG = Math.abs(centsBetween(freq, target.freq));
+          for (const g of group) {
+            const d = Math.abs(centsBetween(freq, g.freq));
+            if (d < minG) { minG = d; target = g; }
+          }
+        } else {
+          target = strs.find(s => s.id === lockTarget);
+        }
+
+        const targetDist = Math.abs(centsBetween(freq, target.freq));
+        let wrong = null;
+
+        // Hedef telden belirgin uzak ama başka bir tele yakın ses varsa uyar
+        const isDifferentPitch = Math.abs(centsBetween(nearest.freq, target.freq)) > 150;
+        if (isDifferentPitch && targetDist > 125 && nearestDist < 190) {
+          wrong = nearest;
+        }
+        return { target, detected: nearest, wrong };
+      }
+
+      function updateTrend(freq, targetFreq, cents) {
+        const now = performance.now();
+        if (freqHistory.length > 0) {
+          const prev = freqHistory[freqHistory.length - 1];
+          if (Math.abs(centsBetween(freq, prev.f)) > 90) {
+            freqHistory = [];
+          }
+        }
+        freqHistory.push({ t: now, f: freq, c: cents });
+        while (freqHistory.length > 0 && now - freqHistory[0].t > 1200) {
+          freqHistory.shift();
+        }
+        if (freqHistory.length < 6 || now - freqHistory[0].t < 300) {
+          return { msg: '', cls: '' };
+        }
+        const firstAvg = (freqHistory[0].c + freqHistory[1].c + freqHistory[2].c) / 3;
+        const len = freqHistory.length;
+        const lastAvg = (freqHistory[len - 1].c + freqHistory[len - 2].c + freqHistory[len - 3].c) / 3;
+        const delta = lastAvg - firstAvg;
+
+        if (delta >= 2.2) {
+          if (lastAvg <= 2) return { msg: 'Sıkıyorsun ↑ (hedefe yaklaşıyor)', cls: 'good' };
+          return { msg: 'Sıkıyorsun ↑ (dikkat, hedefi aşıyorsun!)', cls: 'bad' };
+        }
+        if (delta <= -2.2) {
+          if (lastAvg >= -2) return { msg: 'Gevşetiyorsun ↓ (hedefe yaklaşıyor)', cls: 'good' };
+          return { msg: 'Gevşetiyorsun ↓ (daha da pesleşiyor)', cls: 'bad' };
+        }
+        return { msg: '', cls: '' };
+      }
+
+      function processPitch(rawFreq) {
+        medianBuf.push(rawFreq);
+        if (medianBuf.length > 5) medianBuf.shift();
+        const sorted = [...medianBuf].sort((a, b) => a - b);
+        const freq = sorted[Math.floor(sorted.length / 2)];
+
+        const { target, detected, wrong } = pickTargetAndDetection(freq);
+        const cents = centsBetween(freq, target.freq);
+        smoothCents += (Math.max(-50, Math.min(50, cents)) - smoothCents) * 0.42;
+
+        // Yanlış tel gecikme filtresi (3 kare üst üste)
+        let confirmedWrong = null;
+        if (wrong) {
+          if (wrongCandidate === wrong.id) {
+            wrongFrames++;
+          } else {
+            wrongCandidate = wrong.id;
+            wrongFrames = 1;
+          }
+          if (wrongFrames >= 3 || testMode) confirmedWrong = wrong;
+        } else {
+          wrongCandidate = null;
+          wrongFrames = 0;
+        }
+
+        const trend = confirmedWrong ? { msg: '', cls: '' } : updateTrend(freq, target.freq, cents);
+
+        // DOM güncelle
+        el.noteDisplay.textContent = detected.fullNote;
+        el.noteDisplay.style.color = confirmedWrong ? '#fca5a5' : target.color;
+        el.freqDisplay.textContent = `${freq.toFixed(1)} Hz`;
+        el.targetDisplay.textContent = `Hedef: ${target.short} ${target.fullNote} (${target.freq.toFixed(1)} Hz)`;
+
+        const pct = 50 + (smoothCents / 50) * 44;
+        el.needle.style.left = `${pct}%`;
+
+        const absC = Math.abs(cents);
+        el.needle.className = 'needle ' + (absC <= 4 ? 'ok' : absC <= 16 ? 'near' : 'far');
+
+        if (confirmedWrong) {
+          const sameCourseDiffOct = confirmedWrong.course === target.course;
+          el.wrongAlert.classList.add('show');
+          el.wrongAlert.classList.toggle('danger', !sameCourseDiffOct);
+          el.wrongAlert.innerHTML = sameCourseDiffOct
+            ? `<span>⚠️ <strong>${confirmedWrong.short} (${confirmedWrong.fullNote} ${confirmedWrong.sub})</strong> duyuluyor — seçili hedefin <strong>${target.short} (${target.fullNote} ${target.sub})</strong>.</span>`
+            : `<span>⚠️ <strong>Yanlış tel oynuyor!</strong> Şu an <strong>${COURSE_NAMES[confirmedWrong.course]} (${confirmedWrong.fullNote})</strong> duyuluyor; seçili hedefin <strong>${COURSE_NAMES[target.course]} (${target.fullNote})</strong>.</span>`;
+          el.actionChip.className = 'action-chip';
+          el.actionChip.textContent = `Doğru teli kontrol et: ${target.short} (${target.fullNote})`;
+          inTuneSince = 0;
+        } else {
+          el.wrongAlert.classList.remove('show', 'danger');
+          if (absC <= 4) {
+            el.actionChip.className = 'action-chip ok';
+            el.actionChip.textContent = `✓ TAM AKORT — ${target.short} ${target.fullNote}`;
+            const now = performance.now();
+            if (!inTuneSince) inTuneSince = now;
+            if (state.vibrate && !testMode && now - inTuneSince > 550 && now - lastVibeAt > 2500 && navigator.vibrate) {
+              navigator.vibrate(20);
+              lastVibeAt = now;
+            }
+          } else if (cents < 0) {
+            el.actionChip.className = 'action-chip tighten';
+            el.actionChip.textContent = `↑ SIK (Tizleştir) · ${Math.abs(cents).toFixed(0)} cent pes`;
+            inTuneSince = 0;
+          } else {
+            el.actionChip.className = 'action-chip loosen';
+            el.actionChip.textContent = `↓ GEVŞET (Pesleştir) · ${cents.toFixed(0)} cent tiz`;
+            inTuneSince = 0;
+          }
+        }
+
+        el.trendLine.textContent = trend.msg;
+        el.trendLine.className = 'trend-line ' + trend.cls;
+
+        lastDetectedPeg = detected.id;
+        lastDisplayState = {
+          freq, cents, targetStr: target, detectedStr: detected, wrongStr: confirmedWrong,
+          trendMsg: trend.msg, trendCls: trend.cls
+        };
+        renderHeadstock();
+      }
+
+      // YIN Pitch Detection (oktav hatasına dayanıklı)
+      function detectPitchYIN(input, sampleRate) {
+        let buf = input;
+        let sr = sampleRate;
+        if (sr > 60000) {
+          const dec = new Float32Array(Math.floor(input.length / 2));
+          for (let i = 0; i < dec.length; i++) dec[i] = 0.5 * (input[i * 2] + input[i * 2 + 1]);
+          buf = dec;
+          sr = sr / 2;
+        }
+
+        // RMS eşiği
+        let sumSq = 0;
+        for (let i = 0; i < buf.length; i++) sumSq += buf[i] * buf[i];
+        const rms = Math.sqrt(sumSq / buf.length);
+        const threshRms = state.noise / 1000;
+        if (rms < threshRms) return -1;
+
+        const tauMin = Math.max(2, Math.floor(sr / 650));
+        const tauMax = Math.min(Math.floor(buf.length / 2) - 2, Math.ceil(sr / 85));
+        const W = Math.min(1536, buf.length - tauMax - 1);
+        if (W < 256) return -1;
+
+        const cmndf = new Float32Array(tauMax + 1);
+        cmndf[0] = 1;
+        let runningSum = 0;
+
+        for (let tau = 1; tau <= tauMax; tau++) {
+          let diff = 0;
+          for (let j = 0; j < W; j++) {
+            const delta = buf[j] - buf[j + tau];
+            diff += delta * delta;
+          }
+          runningSum += diff;
+          cmndf[tau] = runningSum > 0 ? (diff * tau) / runningSum : 1;
+        }
+
+        let tauEst = -1;
+        const yinThreshold = 0.14;
+        for (let tau = tauMin; tau < tauMax; tau++) {
+          if (cmndf[tau] < yinThreshold) {
+            while (tau + 1 < tauMax && cmndf[tau + 1] < cmndf[tau]) tau++;
+            tauEst = tau;
+            break;
+          }
+        }
+
+        if (tauEst === -1) {
+          let minVal = 1;
+          for (let tau = tauMin; tau < tauMax; tau++) {
+            if (cmndf[tau] < minVal) {
+              minVal = cmndf[tau];
+              tauEst = tau;
+            }
+          }
+          if (minVal > 0.25 || tauEst === -1) return -1;
+        }
+
+        // Parabolik interpolasyon
+        let betterTau = tauEst;
+        if (tauEst > 1 && tauEst < tauMax - 1) {
+          const x0 = cmndf[tauEst - 1];
+          const x1 = cmndf[tauEst];
+          const x2 = cmndf[tauEst + 1];
+          const denom = 2 * (2 * x1 - x2 - x0);
+          if (Math.abs(denom) > 1e-9) {
+            betterTau = tauEst + (x2 - x0) / denom;
+          }
+        }
+
+        const f = sr / betterTau;
+        return (f >= 85 && f <= 620) ? f : -1;
+      }
+
+      const timeBuf = new Float32Array(4096);
+      function tick() {
+        if (!micRunning) return;
+        analyser.getFloatTimeDomainData(timeBuf);
+        const f = detectPitchYIN(timeBuf, audioCtx.sampleRate);
+        if (f > 0) {
+          processPitch(f);
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLock) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => { wakeLock = null; });
+          }
+        } catch {}
+      }
+
+      async function releaseWakeLock() {
+        try { if (wakeLock) await wakeLock.release(); } catch {}
+        wakeLock = null;
+      }
+
+      async function toggleMic() {
+        if (micRunning) {
+          stopMic();
+          return;
+        }
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') await audioCtx.resume();
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false,
+              channelCount: 1
+            }
+          });
+          const src = audioCtx.createMediaStreamSource(micStream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 4096;
+          src.connect(analyser);
+
+          testMode = false;
+          el.testBox.classList.remove('show');
+          micRunning = true;
+          resetPitchState();
+          el.btnMic.textContent = 'Mikrofonu Durdur';
+          el.btnMic.classList.add('active');
+          el.statusDot.className = 'dot live';
+          el.statusText.textContent = 'Dinliyor';
+          requestWakeLock();
+          tick();
+        } catch (err) {
+          el.statusDot.className = 'dot';
+          el.statusText.textContent = 'Mikrofon izni alınamadı';
+          el.actionChip.className = 'action-chip';
+          el.actionChip.textContent = 'Tarayıcıdan mikrofon iznini aç (https:// gerekir)';
+        }
+      }
+
+      function stopMic() {
+        micRunning = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        if (micStream) {
+          micStream.getTracks().forEach(t => t.stop());
+          micStream = null;
+        }
+        el.btnMic.textContent = 'Mikrofonu Başlat';
+        el.btnMic.classList.remove('active');
+        el.statusDot.className = 'dot';
+        el.statusText.textContent = 'Durduruldu';
+        releaseWakeLock();
+      }
+
+      // Karplus-Strong benzeri mızraplı bağlama referans sesi
+      async function playRefTone(s) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') await audioCtx.resume();
+          if (activeRefSrc) {
+            try { activeRefSrc.stop(); } catch {}
+            activeRefSrc = null;
+          }
+          activeRefId = s.id;
+          renderRefRow();
+
+          const sr = audioCtx.sampleRate;
+          const dur = 2.4;
+          const total = Math.floor(sr * dur);
+          const buffer = audioCtx.createBuffer(1, total, sr);
+          const out = buffer.getChannelData(0);
+          const period = Math.max(8, Math.round(sr / s.freq));
+          const ring = new Float32Array(period);
+          for (let i = 0; i < period; i++) {
+            ring[i] = (Math.random() * 2 - 1);
+          }
+          const damp = s.isBam ? 0.9965 : 0.9935;
+          let idx = 0;
+          for (let i = 0; i < total; i++) {
+            const next = (idx + 1) % period;
+            const val = ring[idx];
+            ring[idx] = 0.5 * (val + ring[next]) * damp;
+            idx = next;
+            const env = i < sr * 0.004 ? i / (sr * 0.004) : (i > total * 0.85 ? (total - i) / (total * 0.15) : 1);
+            out[i] = val * 0.55 * env;
+          }
+
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffer;
+          src.connect(audioCtx.destination);
+          src.onended = () => {
+            if (activeRefSrc === src) {
+              activeRefSrc = null;
+              activeRefId = null;
+              renderRefRow();
+            }
+          };
+          activeRefSrc = src;
+          src.start();
+        } catch {}
+      }
+
+      // Event bağlama
+      el.btnMic.addEventListener('click', toggleMic);
+      el.btnSettings.addEventListener('click', () => {
+        el.settingsPanel.classList.toggle('show');
+      });
+
+      el.btnTest.addEventListener('click', () => {
+        if (micRunning) stopMic();
+        testMode = !testMode;
+        el.testBox.classList.toggle('show', testMode);
+        if (testMode) {
+          el.statusDot.className = 'dot test';
+          el.statusText.textContent = 'Test Modu';
+          el.testRange.value = String(testFreq.toFixed(1));
+          el.testFreqVal.textContent = `${testFreq.toFixed(1)} Hz`;
+          processPitch(testFreq);
+        } else {
+          el.statusDot.className = 'dot';
+          el.statusText.textContent = 'Hazır';
+          resetPitchState();
+          renderHeadstock();
+        }
+      });
+
+      el.btnTestOff.addEventListener('click', () => {
+        testMode = false;
+        el.testBox.classList.remove('show');
+        el.statusDot.className = 'dot';
+        el.statusText.textContent = 'Hazır';
+        resetPitchState();
+        renderHeadstock();
+      });
+
+      el.testRange.addEventListener('input', () => {
+        testFreq = Number(el.testRange.value);
+        el.testFreqVal.textContent = `${testFreq.toFixed(1)} Hz`;
+        if (testMode) processPitch(testFreq);
+      });
+
+      el.kararSelect.addEventListener('change', () => {
+        state.karar = el.kararSelect.value;
+        saveState();
+        resetPitchState();
+        syncSettingsUI();
+      });
+
+      el.alt3Select.addEventListener('change', () => {
+        state.alt3Bam = el.alt3Select.value === 'bam';
+        saveState();
+        resetPitchState();
+        syncSettingsUI();
+      });
+
+      el.tightenSelect.addEventListener('change', () => {
+        state.tightenLeftDir = el.tightenSelect.value;
+        saveState();
+        renderHeadstock();
+      });
+
+      el.a4Range.addEventListener('input', () => {
+        state.a4 = Number(el.a4Range.value);
+        el.a4Val.textContent = `${state.a4} Hz`;
+        saveState();
+        syncSettingsUI();
+      });
+
+      el.noiseRange.addEventListener('input', () => {
+        state.noise = Number(el.noiseRange.value);
+        el.noiseVal.textContent = String(state.noise);
+        saveState();
+      });
+
+      el.vibCheck.addEventListener('change', () => {
+        state.vibrate = el.vibCheck.checked;
+        saveState();
+      });
+
+      el.btnMirror.addEventListener('click', () => {
+        state.mirror = !state.mirror;
+        saveState();
+        syncSettingsUI();
+      });
+
+      el.btnEditMap.addEventListener('click', () => {
+        editMode = !editMode;
+        selectedPegForEdit = null;
+        syncSettingsUI();
+      });
+
+      el.btnResetMap.addEventListener('click', () => {
+        state.pegMap = [...DEFAULT_PEG_MAP];
+        state.mirror = false;
+        state.tightenLeftDir = 'cw';
+        saveState();
+        selectedPegForEdit = null;
+        syncSettingsUI();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && micRunning) {
+          requestWakeLock();
+        }
+      });
+
+      syncSettingsUI();
+    })();
+  </script>
 </body>
 </html>
